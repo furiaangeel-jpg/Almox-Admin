@@ -24,14 +24,15 @@ function loadDb() {
     const raw = localStorage.getItem(DB_KEY);
     if (!raw) return cloneDefaultDb();
     const parsed = JSON.parse(raw);
-    const users = Array.isArray(parsed.users)
-      ? parsed.users.filter(user => !REMOVED_DEFAULT_OPERATORS.has(String(user?.name || '').trim()))
-      : [];
+    const originalUsers = Array.isArray(parsed.users) ? parsed.users : [];
+    const users = originalUsers.filter(user =>
+      !REMOVED_DEFAULT_OPERATORS.has(String(user?.name || '').trim())
+    );
     const activeUsers = users.filter(user => user.active !== false);
     const activeOperator = activeUsers.some(user => user.name === parsed.activeOperator)
       ? parsed.activeOperator
       : (activeUsers[0]?.name || '');
-    return {
+    const normalized = {
       ...cloneDefaultDb(),
       ...parsed,
       activeOperator,
@@ -44,7 +45,20 @@ function loadDb() {
       shiftHandovers: Array.isArray(parsed.shiftHandovers) ? parsed.shiftHandovers : [],
       auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
     };
+
+    // Persiste imediatamente a remoção dos operadores genéricos no armazenamento deste navegador.
+    const removedLegacyUsers = users.length !== originalUsers.length;
+    const operatorChanged = normalized.activeOperator !== (parsed.activeOperator || '');
+    if (removedLegacyUsers || operatorChanged) {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(normalized));
+      } catch (storageError) {
+        console.error('Não foi possível persistir a limpeza dos operadores antigos.', storageError);
+      }
+    }
+    return normalized;
   } catch (e) {
+    console.error('Não foi possível carregar a base local do Almoxarifado.', e);
     return cloneDefaultDb();
   }
 }
