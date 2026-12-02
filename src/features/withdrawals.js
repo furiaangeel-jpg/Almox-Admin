@@ -88,10 +88,13 @@ const {
       return;
     }
 
+    const catalogItem = (db.stockItems || []).find(item => item.active !== false &&
+      String(item.name || '').trim().toLocaleLowerCase('pt-BR') === product.toLocaleLowerCase('pt-BR'));
     withdrawalItems.push({
       product,
+      catalogItemId: catalogItem?.id || null,
       quantity,
-      unit: unitEl.value,
+      unit: catalogItem?.unit || unitEl.value,
       batch: batchEl.value.trim(),
       expiry: expEl.value
     });
