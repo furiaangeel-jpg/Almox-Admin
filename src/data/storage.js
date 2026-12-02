@@ -1,13 +1,10 @@
 const BACKUP_RECEIPT_KEY = 'almox_backup_receipt_v1';
 const DB_KEY = 'almox_v44_db_v1';
+const REMOVED_DEFAULT_OPERATORS = new Set(['Operador Padrão', 'Almoxarife 01', 'Supervisor Plantão']);
 
 const defaultDb = {
-  users: [
-    { name: 'Operador Padrão', role: 'Almoxarife', pin: '', active: true },
-    { name: 'Almoxarife 01', role: 'Almoxarife', pin: '1234', active: true },
-    { name: 'Supervisor Plantão', role: 'Supervisor', pin: '9999', active: true }
-  ],
-  activeOperator: 'Operador Padrão',
+  users: [],
+  activeOperator: '',
   withdrawals: [],
   loansOut: [],
   loansIn: [],
@@ -27,13 +24,25 @@ function loadDb() {
     const raw = localStorage.getItem(DB_KEY);
     if (!raw) return cloneDefaultDb();
     const parsed = JSON.parse(raw);
+    const users = Array.isArray(parsed.users)
+      ? parsed.users.filter(user => !REMOVED_DEFAULT_OPERATORS.has(String(user?.name || '').trim()))
+      : [];
+    const activeUsers = users.filter(user => user.active !== false);
+    const activeOperator = activeUsers.some(user => user.name === parsed.activeOperator)
+      ? parsed.activeOperator
+      : (activeUsers[0]?.name || '');
     return {
       ...cloneDefaultDb(),
       ...parsed,
+      activeOperator,
+      users,
+      withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
+      loansOut: Array.isArray(parsed.loansOut) ? parsed.loansOut : [],
+      loansIn: Array.isArray(parsed.loansIn) ? parsed.loansIn : [],
       stockItems: Array.isArray(parsed.stockItems) ? parsed.stockItems : [],
       stockMovements: Array.isArray(parsed.stockMovements) ? parsed.stockMovements : [],
       shiftHandovers: Array.isArray(parsed.shiftHandovers) ? parsed.shiftHandovers : [],
-      users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : cloneDefaultDb().users
+      auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
     };
   } catch (e) {
     return cloneDefaultDb();
@@ -45,17 +54,40 @@ let db = loadDb();
 function saveDb() {
   try {
     localStorage.setItem(DB_KEY, JSON.stringify(db));
-  } catch (e) {}
+  } catch (e) {
+    console.error('Não foi possível salvar a base local do Almoxarifado.', e);
+  }
   updateBadgesAndAlerts();
 }
 
 function addAudit(action, details, operatorOverride = null) {
-  db.auditLog.unshift({
-    ts: new Date().toLocaleString('pt-BR'),
-    operator: operatorOverride || db.activeOperator,
-    action,
-    details
-  });
+  const now = new Date();
+  const stamp = now.toLocaleString('pt-BR');
+  const operator = operatorOverride || db.activeOperator || 'Operador não identificado';
+  const previous = db.auditLog[0];
+  const sameAction = previous &&
+    previous.operator === operator &&
+    previous.action === action &&
+    previous.details === details &&
+    now.getTime() - Number(previous.lastAt || previous.createdAt || 0) <= 5 * 60 * 1000;
+
+  if (sameAction) {
+    previous.count = Number(previous.count || 1) + 1;
+    previous.lastAt = now.getTime();
+    previous.lastTs = stamp;
+  } else {
+    db.auditLog.unshift({
+      ts: stamp,
+      lastTs: stamp,
+      createdAt: now.getTime(),
+      lastAt: now.getTime(),
+      count: 1,
+      operator,
+      action,
+      details
+    });
+  }
+  // Guarda até 200 grupos de atividades, sem apagar o histórico recente.
   if (db.auditLog.length > 200) db.auditLog.length = 200;
 }
 
