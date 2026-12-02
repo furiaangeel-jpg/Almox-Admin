@@ -16,7 +16,11 @@ const {
   function runWithPin(description, onSuccess, targetOperatorName = null) {
     const opName = targetOperatorName || db.activeOperator;
     const op = getOperatorObj(opName);
-    if (!op || !op.pin) {
+    if (!op) {
+      showMsg(document.getElementById('usersMessage'), 'Cadastre um operador antes de realizar movimentações.', 'err');
+      return;
+    }
+    if (!op.pin) {
       onSuccess(opName);
       return;
     }
@@ -176,6 +180,7 @@ const {
 
   function selectOperatorFromList(name) {
     const op = getOperatorObj(name);
+    if (!op || op.active === false) return;
     if (op && op.pin) {
       runWithPin(`Confirme o PIN de ${name} para ativar este operador.`, (confirmed) => {
         db.activeOperator = confirmed;
@@ -233,6 +238,7 @@ const {
       addAudit('Novo usuário', `Operador ${name} cadastrado (${role})`);
     }
 
+    if (!db.activeOperator) db.activeOperator = name;
     document.getElementById('newUserName').value = '';
     document.getElementById('newUserPin').value = '';
     saveDb();
