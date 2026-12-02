@@ -326,7 +326,7 @@
             stockItems: Array.isArray(parsed.stockItems) ? parsed.stockItems : [],
             stockMovements: Array.isArray(parsed.stockMovements) ? parsed.stockMovements : [],
             shiftHandovers: Array.isArray(parsed.shiftHandovers) ? parsed.shiftHandovers : [],
-            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
+            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog.slice(0, 200) : []
           };
           addAudit('Importação de backup JSON', `Backup "${file.name}" restaurado por ${confirmedOp}`, confirmedOp);
           saveDb();
