@@ -35,7 +35,7 @@ const {
 
   function refreshCatalogs() {
     const people = new Set();
-    const products = new Set();
+    const products = new Set((db.stockItems || []).filter(item => item.active !== false).map(item => item.name).filter(Boolean));
 
     [...db.withdrawals, ...db.loansOut].forEach(r => {
       if (r.requester) people.add(r.requester);
