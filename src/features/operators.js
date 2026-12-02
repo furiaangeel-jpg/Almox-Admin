@@ -194,18 +194,17 @@ const {
   }
 
   function toggleUserActive(idx) {
-    const u = db.users[idx];
-    if (!u) return;
-    if (u.name === 'Operador Padrão') {
-      showMsg(document.getElementById('usersMessage'), 'O Operador Padrão não pode ser desativado.', 'err');
-      return;
+    const user = db.users[idx];
+    if (!user) return;
+    user.active = user.active === false ? true : false;
+    if (user.name === db.activeOperator && user.active === false) {
+      db.activeOperator = db.users.find(item => item.active !== false && item.name !== user.name)?.name || '';
     }
-    u.active = u.active === false ? true : false;
-    addAudit('Cadastro de usuário', `${u.name} marcado como ${u.active === false ? 'inativo' : 'ativo'}`);
+    addAudit('Cadastro de usuário', `${user.name} marcado como ${user.active === false ? 'inativo' : 'ativo'}`);
     saveDb();
     renderOperatorHeader();
     renderUsersAndAudit();
-    showMsg(document.getElementById('usersMessage'), `${u.name} ${u.active === false ? 'desativado' : 'ativado'}.`, 'ok');
+    showMsg(document.getElementById('usersMessage'), `${user.name} ${user.active === false ? 'desativado' : 'ativado'}.`, 'ok');
   }
 
   document.getElementById('addUserBtn').addEventListener('click', () => {
