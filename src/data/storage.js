@@ -43,7 +43,7 @@ function loadDb() {
       stockItems: Array.isArray(parsed.stockItems) ? parsed.stockItems : [],
       stockMovements: Array.isArray(parsed.stockMovements) ? parsed.stockMovements : [],
       shiftHandovers: Array.isArray(parsed.shiftHandovers) ? parsed.shiftHandovers : [],
-      auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
+      auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog.slice(0, 200) : []
     };
 
     // Persiste imediatamente a remoção dos operadores genéricos no armazenamento deste navegador.
