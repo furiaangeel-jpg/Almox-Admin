@@ -61,7 +61,7 @@
     <button type="button" class="tab" data-tab="history" aria-controls="history" aria-pressed="false" id="tabHistoryBtn"><span>Histórico</span> <span id="pendingBadge" class="tag pending" hidden>0 pendentes</span></button>
     <button type="button" class="tab" data-tab="reports" aria-controls="reports" aria-pressed="false" id="tabReportsBtn"><span>Relatórios e Plantão</span></button>
     <button type="button" class="tab" data-tab="users" aria-controls="users" aria-pressed="false" id="tabUsersBtn"><span>Usuários e Auditoria</span></button>
-    <button type="button" class="tab" data-tab="stock" aria-controls="stock" aria-pressed="false" id="tabStockBtn"><span>Estoque</span> <span id="lowStockBadge" class="tag pending" hidden>0 baixo</span></button>
+    <button type="button" class="tab" data-tab="stock" aria-controls="stock" aria-pressed="false" id="tabStockBtn"><span>Cadastro de itens</span></button>
     <button type="button" class="tab" data-tab="handover" aria-controls="handover" aria-pressed="false" id="tabHandoverBtn"><span>Passagem de Plantão</span> <span id="handoverOpenBadge" class="tag pending" hidden>0 abertas</span></button>
   </nav>
 </dialog>
@@ -214,7 +214,7 @@
       <button type="button" class="secondary sm" id="cancelLoanEditBtn">Cancelar edição</button>
     </div>
 
-    <h3 id="loanFormTitle">Saída de empréstimo (material / equipamento)</h3>
+    <h3 id="loanFormTitle">Saída de empréstimo (material / medicamento)</h3>
     <h3>Dados do empréstimo</h3>
 
     <div class="grid">
@@ -261,7 +261,7 @@
     <div class="item-entry" id="loanEntryBox">
       <div class="product">
         <label for="loanProduct">Descrição do item * <span class="muted" style="font-weight:400">(autocompleta histórico)</span></label>
-        <input id="loanProduct" list="productCatalog" autocomplete="off" placeholder="Digite o nome do material, kit ou equipamento...">
+        <input id="loanProduct" list="productCatalog" autocomplete="off" placeholder="Digite o nome do material ou medicamento...">
       </div>
       <div>
         <label for="loanQuantity">Qtd. *</label>
@@ -352,8 +352,8 @@
     <h3>Itens recebidos</h3>
     <div class="item-entry" id="loanInEntryBox">
       <div class="product">
-        <label for="loanInProduct">Descrição do item recebido / devolvido *</label>
-        <input id="loanInProduct" list="productCatalog" autocomplete="off" placeholder="Nome do material ou equipamento...">
+        <label for="loanInProduct">Descrição do material / medicamento recebido ou devolvido *</label>
+        <input id="loanInProduct" list="productCatalog" autocomplete="off" placeholder="Nome do material ou medicamento...">
       </div>
       <div>
         <label for="loanInQuantity">Qtd. *</label>
@@ -603,63 +603,22 @@
     </details>
   </section>
 
-  <!-- MÓDULO ESTOQUE -->
+  <!-- CADASTRO DE MATERIAIS E MEDICAMENTOS -->
   <section id="stock" class="panel hidden">
-    <div class="section-title">
-      <div>
-        <h2>Controle de estoque</h2>
-        <p class="muted">Cadastro de materiais, entradas, saídas e alertas de reposição.</p>
-      </div>
-      <button type="button" class="secondary sm" id="stockExportBtn">Exportar CSV</button>
+    <div class="section-title"><div><h2>Cadastro de materiais e medicamentos</h2><p class="muted">Banco de dados dos itens utilizados nos registros. Não controla saldo físico de estoque.</p></div>
+      <div class="actions no-print"><button type="button" class="secondary sm" id="catalogTemplateBtn">Baixar modelo CSV</button><button type="button" class="secondary sm" id="catalogImportBtn">Importar CSV</button><input type="file" id="catalogCsvFile" accept=".csv,text/csv" hidden></div>
     </div>
-    <div class="stats stock-stats">
-      <div class="stat"><span>Materiais cadastrados</span><strong id="stockTotalItems">0</strong></div>
-      <div class="stat"><span>Unidades em estoque</span><strong id="stockTotalUnits">0</strong></div>
-      <div class="stat warn"><span>Abaixo do mínimo</span><strong id="stockLowCount">0</strong></div>
-      <div class="stat"><span>Movimentações</span><strong id="stockMoveCount">0</strong></div>
-    </div>
-    <h3 id="stockFormTitle">Cadastrar material</h3>
-    <form id="stockItemForm">
-      <input type="hidden" id="stockItemId">
-      <div class="grid">
-        <div><label for="stockCode">Código / referência</label><input id="stockCode" autocomplete="off" placeholder="Ex.: MAT-001"></div>
-        <div><label for="stockName">Descrição do material *</label><input id="stockName" required autocomplete="off" placeholder="Nome do material"></div>
-        <div><label for="stockCategory">Categoria</label><input id="stockCategory" placeholder="Ex.: Material hospitalar"></div>
-        <div><label for="stockUnit">Unidade de medida *</label><select id="stockUnit" required><option>Unidade</option><option>Pacote</option><option>Caixa</option><option>Frasco</option><option>Ampola</option><option>Comprimido</option><option>Rolo</option><option>Kit</option><option>Par</option><option>Litro</option><option>Outro</option></select></div>
-        <div><label for="stockMinimum">Estoque mínimo</label><input id="stockMinimum" type="number" min="0" step="any" value="0"></div>
-        <div><label for="stockLocation">Localização</label><input id="stockLocation" placeholder="Ex.: Prateleira A / Rua 2"></div>
-        <div id="stockInitialQtyWrap"><label for="stockInitialQty">Quantidade inicial</label><input id="stockInitialQty" type="number" min="0" step="any" value="0"></div>
-      </div>
-      <div class="actions form-actions">
-        <button type="submit" class="primary" id="stockSaveItemBtn">Salvar material</button>
-        <button type="button" class="quiet" id="stockCancelEditBtn">Limpar</button>
-      </div>
-      <div id="stockItemMessage" class="status-msg" role="status"></div>
-    </form>
-    <h3>Registrar movimentação</h3>
-    <div class="grid stock-movement-form">
-      <div><label for="stockMoveType">Tipo</label><select id="stockMoveType"><option value="entry">Entrada</option><option value="exit">Saída</option></select></div>
-      <div><label for="stockMoveItem">Material *</label><select id="stockMoveItem"><option value="">Selecione um material...</option></select></div>
-      <div><label for="stockMoveQty">Quantidade *</label><input id="stockMoveQty" type="number" min="0.01" step="any" value="1"></div>
-      <div><label for="stockMoveReason">Motivo / documento</label><input id="stockMoveReason" placeholder="Ex.: Nota fiscal, reposição, setor..."></div>
-      <div class="full"><button type="button" class="primary" id="stockRegisterMoveBtn">Registrar entrada / saída</button></div>
-    </div>
-    <div id="stockMoveMessage" class="status-msg" role="status"></div>
-    <h3>Materiais em estoque</h3>
-    <div class="filter-bar">
-      <label for="stockSearch">Pesquisar material</label>
-      <input id="stockSearch" placeholder="Nome, código, categoria ou localização...">
-      <label class="check-inline" style="margin-top:8px"><input type="checkbox" id="stockOnlyLow"> Mostrar somente estoque baixo</label>
-    </div>
-    <div id="stockItemsList"></div>
-    <h3>Histórico de movimentações</h3>
-    <div class="filter-bar">
-      <label for="stockMovementSearch">Pesquisar movimentação</label>
-      <input id="stockMovementSearch" placeholder="Material, operador, motivo ou tipo...">
-    </div>
-    <div id="stockMovementsList"></div>
+    <div class="stats"><div class="stat"><span>Itens cadastrados</span><strong id="stockTotalItems">0</strong></div><div class="stat"><span>Materiais</span><strong id="catalogMaterialCount">0</strong></div><div class="stat"><span>Medicamentos</span><strong id="catalogMedicationCount">0</strong></div><div class="stat"><span>Importados nesta sessão</span><strong id="catalogImportedCount">0</strong></div></div>
+    <h3 id="stockFormTitle">Cadastrar item</h3>
+    <form id="stockItemForm"><input type="hidden" id="stockItemId"><div class="grid">
+      <div><label for="stockCode">Código / referência</label><input id="stockCode" autocomplete="off" placeholder="Código interno ou código de barras"></div>
+      <div><label for="stockName">Descrição do material / medicamento *</label><input id="stockName" required autocomplete="off" placeholder="Nome do item"></div>
+      <div><label for="stockCategory">Categoria</label><select id="stockCategory"><option value="">Selecione...</option><option>Material</option><option>Medicamento</option><option>Outros</option></select></div>
+      <div><label for="stockUnit">Unidade de medida *</label><select id="stockUnit" required><option>Unidade</option><option>Pacote</option><option>Caixa</option><option>Frasco</option><option>Ampola</option><option>Comprimido</option><option>Rolo</option><option>Kit</option><option>Par</option><option>Litro</option><option>Outro</option></select></div>
+    </div><div class="actions form-actions"><button type="submit" class="primary" id="stockSaveItemBtn">Salvar item</button><button type="button" class="quiet" id="stockCancelEditBtn">Limpar</button></div><div id="stockItemMessage" class="status-msg" role="status"></div></form>
+    <h3>Itens cadastrados</h3><div class="filter-bar"><label for="stockSearch">Pesquisar por nome, código ou categoria</label><input id="stockSearch" autocomplete="off" placeholder="Digite para localizar um material ou medicamento..."></div>
+    <div id="stockItemsList"></div><p class="muted">A importação adiciona os itens novos e ignora duplicados. Os registros já existentes não serão apagados.</p><div id="catalogImportMessage" class="status-msg" role="status"></div>
   </section>
-
 
   <!-- MÓDULO PASSAGEM DE PLANTÃO -->
   <section id="handover" class="panel hidden">
