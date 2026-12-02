@@ -36,6 +36,42 @@ const {
   }
   document.getElementById('expiry').addEventListener('change', checkExpiryHint);
 
+  function normalizeCatalogValue(value) {
+    return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLocaleLowerCase('pt-BR');
+  }
+
+  function findCatalogItemByCode(value) {
+    const code = normalizeCatalogValue(value);
+    if (!code) return null;
+    return (db.stockItems || []).find(item => item.active !== false &&
+      normalizeCatalogValue(item.code) === code) || null;
+  }
+
+  document.getElementById('productCode').addEventListener('change', () => {
+    const codeEl = document.getElementById('productCode');
+    const productEl = document.getElementById('product');
+    const unitEl = document.getElementById('unit');
+    const msgEl = document.getElementById('formMessage');
+    const item = findCatalogItemByCode(codeEl.value);
+    if (!codeEl.value.trim()) return;
+    if (!item) {
+      showMsg(msgEl, 'Código não encontrado no cadastro. Confira o código ou informe a descrição manualmente.', 'err');
+      productEl.focus();
+      return;
+    }
+    productEl.value = item.name || '';
+    if (item.unit) unitEl.value = item.unit;
+    clearMsg(msgEl);
+    productEl.focus();
+  });
+
+  document.getElementById('productCode').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      document.getElementById('productCode').dispatchEvent(new Event('change'));
+    }
+  });
+
   document.getElementById('sameAsRequester').addEventListener('click', () => {
     const req = document.getElementById('requester').value.trim();
     if (req) document.getElementById('receiver').value = req;
@@ -75,6 +111,7 @@ const {
     const msgEl = document.getElementById('formMessage');
 
     const product = prodEl.value.trim();
+    const productCode = document.getElementById('productCode').value.trim();
     const quantity = parseFloat(qtyEl.value);
 
     if (!product) {
@@ -88,10 +125,11 @@ const {
       return;
     }
 
-    const catalogItem = (db.stockItems || []).find(item => item.active !== false &&
-      String(item.name || '').trim().toLocaleLowerCase('pt-BR') === product.toLocaleLowerCase('pt-BR'));
+    const catalogItem = findCatalogItemByCode(productCode) || (db.stockItems || []).find(item => item.active !== false &&
+      normalizeCatalogValue(item.name) === normalizeCatalogValue(product));
     withdrawalItems.push({
       product,
+      productCode: productCode || catalogItem?.code || '',
       catalogItemId: catalogItem?.id || null,
       quantity,
       unit: catalogItem?.unit || unitEl.value,
@@ -101,6 +139,7 @@ const {
 
     clearMsg(msgEl);
     prodEl.value = '';
+    document.getElementById('productCode').value = '';
     qtyEl.value = '1';
     batchEl.value = '';
     expEl.value = '';
@@ -127,6 +166,11 @@ const {
     document.getElementById('storekeeper').value = db.activeOperator;
     document.getElementById('reason').value = 'Urgência / Emergência assistencial';
     document.getElementById('notes').value = '';
+    document.getElementById('productCode').value = '';
+    document.getElementById('product').value = '';
+    document.getElementById('quantity').value = '1';
+    document.getElementById('batch').value = '';
+    document.getElementById('expiry').value = '';
     withdrawalItems = [];
     renderWithdrawalItems();
   }
