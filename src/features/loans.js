@@ -6,7 +6,6 @@ const {
   getLoanOutDraftItems,
   removeLoanOutItem,
   removeLoanInItem,
-  settleLoanOut,
   selectLoanReference,
 } = (() => {
   let loanOutItems = [];
@@ -119,6 +118,10 @@ const {
     const sector = document.getElementById('loanSector').value;
     const storekeeper = document.getElementById('loanStorekeeper').value.trim();
 
+    if (!db.activeOperator || !db.users.some(user => user.name === db.activeOperator && user.active !== false)) {
+      showMsg(msgEl, 'Cadastre e selecione um operador antes de registrar a saída.', 'err');
+      return;
+    }
     if (!requester || !receiver || !sector || !storekeeper) {
       showMsg(msgEl, 'Preencha todos os campos obrigatórios (*).', 'err');
       return;
@@ -167,7 +170,7 @@ const {
           items: [...loanOutItems],
           movementType: 'out'
         });
-        addAudit('Saída de empréstimo', `Protocolo ${proto} aberto — Empresa solicitante: ${sector}`, confirmedOp);
+        addAudit('Saída de empréstimo', `Protocolo ${proto} registrado — Empresa solicitante: ${sector}`, confirmedOp);
       }
 
       saveDb();
@@ -276,6 +279,10 @@ const {
     const sector = document.getElementById('loanInSector').value;
     const refProtocol = document.getElementById('loanInRefProtocol').value.trim();
 
+    if (!db.activeOperator || !db.users.some(user => user.name === db.activeOperator && user.active !== false)) {
+      showMsg(msgEl, 'Cadastre e selecione um operador antes de registrar a entrada.', 'err');
+      return;
+    }
     if (!origin || !receiver || !sector) {
       showMsg(msgEl, 'Preencha Origem, Quem recebeu e Setor vinculado (*).', 'err');
       return;
