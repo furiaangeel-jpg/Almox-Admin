@@ -4,12 +4,12 @@ const {
 } = (() => {
   function renderReports() {
     const pendingCount = db.withdrawals.filter(w => w.status !== 'done').length;
-    const openLoansCount = db.loansOut.filter(l => l.status === 'open').length;
+    const loanMovementCount = db.loansOut.length + db.loansIn.length;
     const totalItemsCount = [...db.withdrawals, ...db.loansOut, ...db.loansIn]
-      .reduce((acc, r) => acc + (r.items || []).reduce((s, i) => s + Number(i.quantity || 0), 0), 0);
+      .reduce((acc, record) => acc + (record.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0), 0);
 
     document.getElementById('statTotal').textContent = db.withdrawals.length;
-    for (const [id, count] of [['statPending', pendingCount], ['statLoansOpen', openLoansCount]]) {
+    for (const [id, count] of [['statPending', pendingCount], ['statLoansOpen', loanMovementCount]]) {
       const value = document.getElementById(id);
       value.textContent = count;
       value.parentElement.classList.toggle('warn', count > 0);
@@ -17,16 +17,16 @@ const {
     document.getElementById('statItems').textContent = totalItemsCount;
 
     const bySector = new Map();
-    db.withdrawals.forEach(w => {
-      bySector.set(w.sector, (bySector.get(w.sector) || 0) + 1);
+    db.withdrawals.forEach(withdrawal => {
+      bySector.set(withdrawal.sector, (bySector.get(withdrawal.sector) || 0) + 1);
     });
     const entries = [...bySector].sort((a, b) => b[1] - a[1]);
     const maxVal = entries[0]?.[1] || 1;
     document.getElementById('sectorBars').innerHTML = entries.length
-      ? entries.map(([sec, cnt]) => `
+      ? entries.map(([sector, count]) => `
         <div class="bar-row">
-          <div class="bar-head"><span>${escapeHtml(sec)}</span><b>${cnt}</b></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((cnt / maxVal) * 100)}%"></div></div>
+          <div class="bar-head"><span>${escapeHtml(sector)}</span><b>${count}</b></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((count / maxVal) * 100)}%"></div></div>
         </div>
       `).join('')
       : '<p class="muted">Sem dados de retiradas por setor ainda.</p>';
@@ -34,11 +34,11 @@ const {
     const lastCopy = readBackupReceipt();
     document.getElementById('shiftSummary').innerHTML = `
       <dl class="shift-rows">
-        <div><dt>Retiradas pendentes</dt><dd>${pendingCount}</dd></div>
-        <div><dt>Empréstimos aguardando devolução</dt><dd>${openLoansCount}</dd></div>
+        <div><dt>Retiradas pendentes no sistema</dt><dd>${pendingCount}</dd></div>
+        <div><dt>Movimentações de empréstimo</dt><dd>${loanMovementCount}</dd></div>
         <div><dt>Última gravação em bkps</dt><dd>${lastCopy ? escapeHtml(new Date(lastCopy).toLocaleString('pt-BR')) : 'Sem cópia confirmada'}</dd></div>
         <div><dt>Último download JSON registrado</dt><dd>${escapeHtml(db.lastBackupAt || 'Nenhum')}</dd></div>
-        <div><dt>Operador ativo</dt><dd>${escapeHtml(db.activeOperator)}</dd></div>
+        <div><dt>Operador ativo</dt><dd>${escapeHtml(db.activeOperator || 'Não selecionado')}</dd></div>
       </dl>
     `;
   }
@@ -53,16 +53,11 @@ const {
   }
 
   function updateBadgesAndAlerts() {
-    const pendingCount = db.withdrawals.filter(w => w.status !== 'done').length;
-    const openLoansCount = db.loansOut.filter(l => l.status === 'open').length;
-    for (const [id, count, label] of [
-      ['pendingBadge', pendingCount, 'pendentes'],
-      ['openLoansBadge', openLoansCount, 'abertos'],
-      ['openLoansInBadge', openLoansCount, 'abertos']
-    ]) {
-      const badge = document.getElementById(id);
-      badge.textContent = `${count} ${label}`;
-      badge.hidden = count === 0;
+    const pendingCount = db.withdrawals.filter(withdrawal => withdrawal.status !== 'done').length;
+    const pendingBadge = document.getElementById('pendingBadge');
+    if (pendingBadge) {
+      pendingBadge.textContent = pendingCount + ' pendentes';
+      pendingBadge.hidden = pendingCount === 0;
     }
 
     const alertEl = document.getElementById('backupAlert');
