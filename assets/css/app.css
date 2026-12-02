@@ -359,3 +359,14 @@ button.stat.warn:hover{border-color:var(--amber);background:#fff4d8}
 #entryBox .product-code-field{padding:0;background:transparent;border:0}
 #entryBox #productCode{margin-bottom:8px;font-weight:650}
 #entryBox #productCodeHelp{display:block;margin:-4px 0 8px}
+
+/* Busca de item por código na retirada */
+#entryBox .product-code-field{margin-bottom:10px;padding:10px 12px;background:#f3f8f5;border:1px solid #c9ded1;border-radius:9px}
+#entryBox .product-code-field label{display:block;margin-bottom:5px}
+#entryBox #productCode{width:100%;max-width:none;border-color:#9bbba8;background:#fff}
+#entryBox #productCode:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(19,105,70,.12)}
+#entryBox .product-code-field small{display:block;margin-top:5px;line-height:1.35}
+#entryBox .product-code-status{font-weight:650}
+#entryBox .product-code-status:empty{display:none}
+#entryBox .product-code-status.is-success{color:#176b43}
+#entryBox .product-code-status.is-error{color:#a52b2b}
