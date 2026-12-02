@@ -6,9 +6,10 @@ const {
   toggleUserActive,
 } = (() => {
   let pendingPinCallback = null;
+  let auditVisibleLimit = 25;
 
   function getOperatorObj(name) {
-    return db.users.find(u => u.name === name) || db.users[0];
+    return db.users.find(u => u.name === name) || null;
   }
 
   // PIN modal
@@ -67,14 +68,14 @@ const {
     const select = document.getElementById('activeOperator');
     const activeUsers = db.users.filter(u => u.active !== false);
     if (!activeUsers.some(u => u.name === db.activeOperator)) {
-      db.activeOperator = activeUsers[0]?.name || 'Operador Padrão';
+      db.activeOperator = activeUsers[0]?.name || '';
     }
-    select.innerHTML = activeUsers
-      .map(u => `<option value="${escapeHtml(u.name)}" ${u.name === db.activeOperator ? 'selected' : ''}>${escapeHtml(u.name)}</option>`)
-      .join('');
-
+    select.innerHTML = activeUsers.length
+      ? activeUsers.map(u => `<option value="${escapeHtml(u.name)}" ${u.name === db.activeOperator ? 'selected' : ''}>${escapeHtml(u.name)}</option>`).join('')
+      : '<option value="">Cadastre um operador</option>';
+    select.disabled = activeUsers.length === 0;
     const currentOp = getOperatorObj(db.activeOperator);
-    document.getElementById('operatorRoleBadge').textContent = currentOp?.role || 'Almoxarife';
+    document.getElementById('operatorRoleBadge').textContent = currentOp?.role || 'Sem operador';
 
     const sk = document.getElementById('storekeeper');
     const lsk = document.getElementById('loanStorekeeper');
@@ -115,9 +116,38 @@ const {
     });
   });
 
+  function renderAuditLog() {
+    const logBody = document.getElementById('auditLogBody');
+    const query = (document.getElementById('auditSearch')?.value || '').trim().toLocaleLowerCase('pt-BR');
+    const entries = db.auditLog.filter(item => {
+      const searchable = [item.ts, item.lastTs, item.operator, item.action, item.details].join(' ').toLocaleLowerCase('pt-BR');
+      return !query || searchable.includes(query);
+    });
+    const visible = entries.slice(0, auditVisibleLimit);
+    logBody.innerHTML = visible.length
+      ? visible.map(item => `
+        <tr>
+          <td>${escapeHtml(item.lastTs || item.ts)}</td>
+          <td>${escapeHtml(item.operator)}</td>
+          <td><b>${escapeHtml(item.action)}</b></td>
+          <td>${escapeHtml(item.details)}${Number(item.count || 1) > 1 ? ` <span class="tag">${Number(item.count)} repetições</span>` : ''}</td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="4" class="muted">Nenhuma atividade encontrada.</td></tr>';
+    const more = document.getElementById('auditShowMoreBtn');
+    if (more) {
+      more.hidden = entries.length <= auditVisibleLimit;
+      more.textContent = `Carregar mais (${Math.min(25, entries.length - auditVisibleLimit)})`;
+    }
+    const summary = document.getElementById('auditSummary');
+    if (summary) summary.textContent = `Log de auditoria · ${db.auditLog.length} grupos`;
+    const empty = document.getElementById('auditEmptyMessage');
+    if (empty) empty.hidden = entries.length !== 0;
+  }
+
   function renderUsersAndAudit() {
     const usersEl = document.getElementById('usersList');
-    usersEl.innerHTML = db.users.map((u, idx) => `
+    usersEl.innerHTML = db.users.length ? db.users.map((u, idx) => `
       <div class="user-card${u.name === db.activeOperator ? ' is-current' : ''}">
         <div class="user-identity">
           <strong>${escapeHtml(u.name)}</strong>
@@ -131,20 +161,18 @@ const {
           <button type="button" class="secondary sm" data-action="toggle-user-active" data-value="${idx}">${u.active === false ? 'Ativar' : 'Desativar'}</button>
         </div>
       </div>
-    `).join('');
-
-    const logBody = document.getElementById('auditLogBody');
-    logBody.innerHTML = db.auditLog.length
-      ? db.auditLog.map(item => `
-        <tr>
-          <td>${escapeHtml(item.ts)}</td>
-          <td>${escapeHtml(item.operator)}</td>
-          <td><b>${escapeHtml(item.action)}</b></td>
-          <td>${escapeHtml(item.details)}</td>
-        </tr>
-      `).join('')
-      : '<tr><td colspan="4" class="muted">Nenhuma ação registrada no log.</td></tr>';
+    `).join('') : '<p class="section-empty">Nenhum operador cadastrado. Cadastre o primeiro operador para começar a registrar movimentações.</p>';
+    renderAuditLog();
   }
+
+  document.getElementById('auditSearch')?.addEventListener('input', () => {
+    auditVisibleLimit = 25;
+    renderAuditLog();
+  });
+  document.getElementById('auditShowMoreBtn')?.addEventListener('click', () => {
+    auditVisibleLimit += 25;
+    renderAuditLog();
+  });
 
   function selectOperatorFromList(name) {
     const op = getOperatorObj(name);
