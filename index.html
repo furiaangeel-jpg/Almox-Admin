@@ -137,8 +137,12 @@
 
     <h3>Materiais / medicamentos</h3>
     <div class="item-entry" id="entryBox">
+      <div>
+        <label for="productCode">Código do produto</label>
+        <input id="productCode" autocomplete="off" placeholder="Digite ou leia o código" inputmode="text">
+      </div>
       <div class="product">
-        <label for="product">Descrição do produto * <span class="muted" style="font-weight:400">(autocompleta histórico)</span></label>
+        <label for="product">Descrição do produto * <span class="muted" style="font-weight:400">(preenchida pelo código)</span></label>
         <input id="product" list="productCatalog" autocomplete="off" placeholder="Digite o nome do material ou medicamento...">
         <datalist id="productCatalog"></datalist>
       </div>
