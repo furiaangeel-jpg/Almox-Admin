@@ -37,7 +37,7 @@ const {
   document.getElementById('expiry').addEventListener('change', checkExpiryHint);
 
   function normalizeCatalogValue(value) {
-    return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLocaleLowerCase('pt-BR');
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('pt-BR');
   }
 
   function findCatalogItemByCode(value) {
@@ -47,28 +47,37 @@ const {
       normalizeCatalogValue(item.code) === code) || null;
   }
 
-  document.getElementById('productCode').addEventListener('change', () => {
+  function lookupWithdrawalProductCode() {
     const codeEl = document.getElementById('productCode');
     const productEl = document.getElementById('product');
     const unitEl = document.getElementById('unit');
-    const msgEl = document.getElementById('formMessage');
-    const item = findCatalogItemByCode(codeEl.value);
-    if (!codeEl.value.trim()) return;
+    const statusEl = document.getElementById('productCodeStatus');
+    const code = codeEl.value.trim();
+
+    statusEl.textContent = '';
+    statusEl.className = 'product-code-status';
+    if (!code) return;
+
+    const item = findCatalogItemByCode(code);
     if (!item) {
-      showMsg(msgEl, 'Código não encontrado no cadastro. Confira o código ou informe a descrição manualmente.', 'err');
-      productEl.focus();
+      statusEl.textContent = 'Código não encontrado. Confira o cadastro ou preencha a descrição manualmente.';
+      statusEl.classList.add('is-error');
       return;
     }
+
     productEl.value = item.name || '';
     if (item.unit) unitEl.value = item.unit;
-    clearMsg(msgEl);
+    statusEl.textContent = 'Item localizado: ' + item.name;
+    statusEl.classList.add('is-success');
     productEl.focus();
-  });
+  }
 
+  document.getElementById('productCode').addEventListener('change', lookupWithdrawalProductCode);
+  document.getElementById('productCode').addEventListener('blur', lookupWithdrawalProductCode);
   document.getElementById('productCode').addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      document.getElementById('productCode').dispatchEvent(new Event('change'));
+      lookupWithdrawalProductCode();
     }
   });
 
@@ -140,6 +149,9 @@ const {
     clearMsg(msgEl);
     prodEl.value = '';
     document.getElementById('productCode').value = '';
+    const codeStatus = document.getElementById('productCodeStatus');
+    codeStatus.textContent = '';
+    codeStatus.className = 'product-code-status';
     qtyEl.value = '1';
     batchEl.value = '';
     expEl.value = '';
@@ -167,6 +179,8 @@ const {
     document.getElementById('reason').value = 'Urgência / Emergência assistencial';
     document.getElementById('notes').value = '';
     document.getElementById('productCode').value = '';
+    document.getElementById('productCodeStatus').textContent = '';
+    document.getElementById('productCodeStatus').className = 'product-code-status';
     document.getElementById('product').value = '';
     document.getElementById('quantity').value = '1';
     document.getElementById('batch').value = '';
