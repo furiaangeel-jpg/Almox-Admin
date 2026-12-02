@@ -351,3 +351,6 @@ button.stat.warn:hover{border-color:var(--amber);background:#fff4d8}
   .audit-toolbar{align-items:stretch;flex-direction:column}
   .audit-panel .log-table-wrap{max-height:360px}
 }
+
+.operator-status{display:inline-flex;align-items:center;padding:6px 9px;border-radius:8px;background:#fff3d6;color:#80530c;border:1px solid #f1d49a;font-size:11px;font-weight:650;max-width:260px}
+.operator-status[hidden]{display:none}
