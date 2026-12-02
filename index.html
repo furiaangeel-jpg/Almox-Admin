@@ -56,13 +56,7 @@
   </div>
   <nav class="tabs" aria-label="Seções do almoxarifado">
     <button type="button" class="tab active" data-tab="new" aria-controls="new" aria-pressed="true" id="tabNewBtn"><span>Nova retirada</span></button>
-    <details class="nav-group">
-      <summary class="tab nav-group-title">Empréstimos</summary>
-      <div class="nav-subtabs">
-        <button type="button" class="tab nav-subtab" data-tab="loan_out" aria-controls="loan_out" aria-pressed="false" id="tabLoanOutBtn"><span>Saída de empréstimo</span> <span id="openLoansBadge" class="tag loan-open" hidden>0 abertos</span></button>
-        <button type="button" class="tab nav-subtab" data-tab="loan_in" aria-controls="loan_in" aria-pressed="false" id="tabLoanInBtn"><span>Entrada de empréstimo</span> <span id="openLoansInBadge" class="tag loan-open" hidden>0 abertos</span></button>
-      </div>
-    </details>
+    <button type="button" class="tab" data-tab="loans" aria-controls="loans" aria-pressed="false" id="tabLoansBtn"><span>Empréstimos</span></button>
     <button type="button" class="tab" data-tab="history" aria-controls="history" aria-pressed="false" id="tabHistoryBtn"><span>Histórico</span> <span id="pendingBadge" class="tag pending" hidden>0 pendentes</span></button>
     <button type="button" class="tab" data-tab="reports" aria-controls="reports" aria-pressed="false" id="tabReportsBtn"><span>Relatórios e Plantão</span></button>
     <button type="button" class="tab" data-tab="users" aria-controls="users" aria-pressed="false" id="tabUsersBtn"><span>Usuários e Auditoria</span></button>
@@ -204,8 +198,16 @@
     <div id="formMessage" class="status-msg" role="status"></div>
   </section>
 
-  <!-- ABA 2: SAÍDA DE EMPRÉSTIMO -->
-  <section id="loan_out" class="panel hidden">
+  <!-- MÓDULO ÚNICO DE EMPRÉSTIMOS -->
+  <section id="loans" class="panel hidden">
+    <h2>Empréstimos</h2>
+    <p class="muted loan-intro">Registre cada saída e cada entrada como uma movimentação concluída. Consulte os lançamentos no histórico abaixo.</p>
+    <div class="loan-workspace-nav no-print" role="group" aria-label="Ações de empréstimo">
+      <button type="button" class="loan-view-button active" data-loan-view="loan_out" aria-pressed="true">Registrar saída</button>
+      <button type="button" class="loan-view-button" data-loan-view="loan_in" aria-pressed="false">Registrar entrada</button>
+      <button type="button" class="loan-view-button" data-loan-view="loan_history" aria-pressed="false">Histórico</button>
+    </div>
+  <div id="loan_out" class="loan-view">
     <div id="loanEditBanner" class="edit-banner hidden">
       <span id="loanEditBannerText">Editando saída de empréstimo EMP-000000</span>
       <button type="button" class="secondary sm" id="cancelLoanEditBtn">Cancelar edição</button>
@@ -318,62 +320,14 @@
     </div>
     <div id="loanMessage" class="status-msg" role="status"></div>
 
-    <h3 id="loanListTitle" tabindex="-1">Saídas de empréstimo registradas</h3>
-    <div class="grid filter-bar">
-      <div>
-        <label for="loanSearch">Filtrar saídas de empréstimo</label>
-        <input id="loanSearch" placeholder="Protocolo EMP-, empresa solicitante, pessoa, item ou lote...">
-      </div>
-      <div>
-        <label for="loanFilterStatus">Situação da devolução</label>
-        <select id="loanFilterStatus">
-          <option value="">Todas as saídas</option>
-          <option value="open">Aguardando devolução</option>
-          <option value="returned">Devolvidos</option>
-        </select>
-      </div>
-    </div>
-    <div id="loanRecords"></div>
+    <div class="loan-form-footnote muted">Ao salvar, a saída recebe um protocolo EMP e é registrada imediatamente no histórico. Nenhuma saída é criada como tarefa pendente.</div>
 
-    <h3>Saídas em aberto — aguardando devolução</h3>
-    <p class="muted loan-entry-guidance">Atenção: os registros exibidos nesta área são apenas saídas de empréstimo ainda não devolvidas. Eles não são entradas. Para registrar a entrada, use “Dar baixa na devolução” ou preencha o formulário de nova entrada abaixo.</p>
-    <div class="grid filter-bar" id="loanOpenFilters">
-      <div>
-        <label for="loanOpenSearch">Buscar saída em aberto</label>
-        <input id="loanOpenSearch" placeholder="Protocolo EMP-, setor, pessoa, item ou lote...">
-      </div>
-      <div>
-        <label for="loanOpenSectorFilter">Filtrar por setor</label>
-        <select id="loanOpenSectorFilter">
-          <option value="">Todos os setores</option>
-          <option value="Atendimento">Atendimento</option>
-          <option value="CME">CME</option>
-          <option value="Farmácia">Farmácia</option>
-          <option value="Farmácia Setor">Farmácia Setor</option>
-          <option value="Farmácia Oncológico">Farmácia Oncológico</option>
-          <option value="Hospitalidade">Hospitalidade</option>
-          <option value="Unidade de Internação">Unidade de Internação</option>
-          <option value="Centro Cirúrgico">Centro Cirúrgico</option>
-          <option value="Endoscopia">Endoscopia</option>
-          <option value="CTI">CTI</option>
-          <option value="Nutrição">Nutrição</option>
-          <option value="Almoxarifado">Almoxarifado</option>
-          <option value="Imagem">Imagem</option>
-          <option value="Radiologia">Radiologia</option>
-          <option value="Mamografia">Mamografia</option>
-          <option value="Tomografia">Tomografia</option>
-          <option value="Pronto Atendimento">Pronto Atendimento</option>
-          <option value="Laboratório">Laboratório</option>
-          <option value="Ortopedia">Ortopedia</option>
-          <option value="Outros">Outros</option>
-        </select>
-      </div>
-    </div>
-    <div id="openLoansForEntryList"></div>
-  </section>
+  </div>
 
-  <!-- ABA 3: ENTRADA DE EMPRÉSTIMO -->
-  <section id="loan_in" class="panel hidden">
+
+
+  <!-- Formulário de entrada -->
+  <div id="loan_in" class="loan-view hidden">
     <h2>Entrada de empréstimo (devolução / recebimento)</h2>
     <h3>Registrar nova entrada de empréstimo</h3>
     <div class="grid">
@@ -456,9 +410,35 @@
     </div>
     <div id="loanInMessage" class="status-msg" role="status"></div>
 
-    <h3>Entradas de empréstimo registradas</h3>
-    <div id="loanInRecordsList"></div>
+    <div class="loan-form-footnote muted">Ao salvar, a entrada recebe um protocolo ENT e é registrada imediatamente no histórico.</div>
+  </div>
+
+  <div id="loan_history" class="loan-view hidden">
+    <div class="section-title">
+      <div>
+        <h3>Histórico de movimentações</h3>
+        <p class="muted">Cada saída e entrada aparece uma única vez, com seu protocolo próprio.</p>
+      </div>
+    </div>
+    <div class="grid filter-bar loan-history-filters">
+      <div>
+        <label for="loanUnifiedSearch">Pesquisar movimentação</label>
+        <input id="loanUnifiedSearch" autocomplete="off" placeholder="Protocolo, empresa, pessoa, item ou lote...">
+      </div>
+      <div>
+        <label for="loanUnifiedType">Tipo de movimentação</label>
+        <select id="loanUnifiedType">
+          <option value="all">Todas</option>
+          <option value="out">Somente saídas</option>
+          <option value="in">Somente entradas</option>
+        </select>
+      </div>
+    </div>
+    <div id="loanUnifiedRecords"></div>
+  </div>
   </section>
+
+
 
   <!-- ABA 4: HISTÓRICO -->
   <section id="history" class="panel hidden">
@@ -523,8 +503,8 @@
         <span>Pendentes no sistema</span>
         <strong id="statPending">0</strong>
       </button>
-      <button type="button" class="stat" data-action="show-open-loans">
-        <span>Empréstimos em aberto</span>
+      <button type="button" class="stat" data-action="show-loans-history">
+        <span>Movimentações de empréstimo</span>
         <strong id="statLoansOpen">0</strong>
       </button>
       <div class="stat">
@@ -598,20 +578,31 @@
       <button type="button" class="primary sm" id="configureReceiptFolder">Selecionar / reautorizar pasta</button>
     </div>
 
-    <h3>Log de auditoria</h3>
-    <div class="log-table-wrap">
-      <table class="log-tbl">
-        <thead>
-          <tr>
-            <th>Data/Hora</th>
-            <th>Operador</th>
-            <th>Ação</th>
-            <th>Detalhes</th>
-          </tr>
-        </thead>
-        <tbody id="auditLogBody"></tbody>
-      </table>
-    </div>
+    <details id="auditPanel" class="audit-panel">
+      <summary id="auditSummary">Log de auditoria</summary>
+      <p class="muted audit-help">O histórico mantém as últimas 200 atividades agrupadas. Ações repetidas em sequência aparecem consolidadas, sem perder a contagem.</p>
+      <div class="audit-toolbar no-print">
+        <div>
+          <label for="auditSearch">Pesquisar no log</label>
+          <input id="auditSearch" autocomplete="off" placeholder="Operador, ação ou detalhe...">
+        </div>
+        <button type="button" class="secondary sm" id="auditShowMoreBtn" hidden>Carregar mais</button>
+      </div>
+      <div class="log-table-wrap">
+        <table class="log-tbl">
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>Operador</th>
+              <th>Ação</th>
+              <th>Detalhes / repetições</th>
+            </tr>
+          </thead>
+          <tbody id="auditLogBody"></tbody>
+        </table>
+        <p id="auditEmptyMessage" class="muted" hidden>Nenhuma atividade encontrada com esse filtro.</p>
+      </div>
+    </details>
   </section>
 
   <!-- MÓDULO ESTOQUE -->
