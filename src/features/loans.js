@@ -165,8 +165,7 @@ const {
           reason: document.getElementById('loanReason').value,
           notes: document.getElementById('loanNotes').value.trim(),
           items: [...loanOutItems],
-          status: 'open',
-          returnedAt: null
+          movementType: 'out'
         });
         addAudit('Saída de empréstimo', `Protocolo ${proto} aberto — Empresa solicitante: ${sector}`, confirmedOp);
       }
@@ -303,14 +302,6 @@ const {
       };
       db.loansIn.unshift(savedEntry);
 
-      if (refProtocol) {
-        const matched = db.loansOut.find(l => l.protocol.toUpperCase() === refProtocol.toUpperCase() && l.status === 'open');
-        if (matched) {
-          matched.status = 'returned';
-          matched.returnedAt = nowStr;
-        }
-      }
-
       addAudit('Entrada de empréstimo', `Protocolo ${proto} registrado (${sector})`, confirmedOp);
       saveDb();
       refreshCatalogs();
@@ -328,205 +319,127 @@ const {
     });
   });
 
-  function settleLoanOut(loanId) {
-    runWithPin('Confirme seu PIN para dar baixa na devolução deste empréstimo.', (confirmedOp) => {
-      const loan = db.loansOut.find(l => l.id === loanId);
-      if (!loan) return;
-      const nowStr = new Date().toLocaleString('pt-BR');
-      loan.status = 'returned';
-      loan.returnedAt = nowStr;
+  function parseLoanDate(value) {
+    const match = String(value || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (!match) return 0;
+    return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]),
+      Number(match[4] || 0), Number(match[5] || 0), Number(match[6] || 0)).getTime();
+  }
 
-      const entProto = nextProtocol('ENT', db.loansIn);
-      const returnedEntry = {
-        id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        protocol: entProto,
-        createdAt: nowStr,
-        createdBy: confirmedOp,
-        origin: loan.sector,
-        receiver: confirmedOp,
-        sector: loan.sector,
-        refProtocol: loan.protocol,
-        notes: `Devolução automática referente à saída ${loan.protocol}`,
-        items: loan.items.map(i => ({ ...i, condition: 'Íntegro / Conforme' }))
-      };
-      db.loansIn.unshift(returnedEntry);
-
-      addAudit('Baixa de empréstimo', `${loan.protocol} marcado como devolvido (${entProto})`, confirmedOp);
-      saveDb();
-      renderLoansOut();
-      renderLoansInTab();
-      renderReports();
-      saveVoucherPdf(returnedEntry, 'loan_in', 'history');
+  function setLoanView(view) {
+    document.querySelectorAll('.loan-view').forEach(section => {
+      section.classList.toggle('hidden', section.id !== view);
     });
+    document.querySelectorAll('[data-loan-view]').forEach(button => {
+      const active = button.dataset.loanView === view;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    if (view === 'loan_history') renderLoanUnified();
+    if (view === 'loan_in') renderLoanReference();
   }
 
-  const loanDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' });
-
-  function loanStatus(loan) {
-    if (loan.status === 'returned') return '<span class="tag loan-returned">Devolvido</span>';
-    if (typeof loan.expectedReturn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(loan.expectedReturn)) {
-      const today = loanDate.format(new Date());
-      if (loan.expectedReturn === today) return '<span class="tag loan-due">Vence hoje</span>';
-      if (loan.expectedReturn < today) return '<span class="tag loan-late">Atrasado</span>';
-    }
-    return '<span class="tag loan-open">Em aberto</span>';
-  }
+  document.querySelectorAll('[data-loan-view]').forEach(button => {
+    button.addEventListener('click', () => setLoanView(button.dataset.loanView));
+  });
 
   function renderLoanReference() {
     const input = document.getElementById('loanInRefProtocol');
     const summary = document.getElementById('loanReferenceSummary');
     const protocol = input.value.trim().toUpperCase();
-    const match = protocol && db.loansOut.find(loan => loan.status === 'open' && String(loan.protocol || '').toUpperCase() === protocol);
+    const match = protocol && db.loansOut.find(loan =>
+      String(loan.protocol || '').toUpperCase() === protocol);
     summary.hidden = !match;
-    summary.innerHTML = match ? `
-      <strong>${escapeHtml(match.protocol)}</strong> · ${escapeHtml(match.sector)}
-      <ul>${(match.items || []).map(item => `<li>${escapeHtml(item.product)} — ${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}</li>`).join('')}</ul>
-    ` : '';
+    summary.innerHTML = match ? '<strong>' + escapeHtml(match.protocol) + '</strong> · ' +
+      escapeHtml(match.sector) + '<ul>' + (match.items || []).map(item =>
+        '<li>' + escapeHtml(item.product) + ' — ' + escapeHtml(item.quantity) +
+        ' ' + escapeHtml(item.unit) + '</li>').join('') + '</ul>' : '';
   }
 
   document.getElementById('loanInRefProtocol').addEventListener('input', renderLoanReference);
 
   function selectLoanReference(id) {
-    const loan = db.loansOut.find(record => record.id === id && record.status === 'open');
+    const loan = db.loansOut.find(record => record.id === id);
     if (!loan) return;
-    const input = document.getElementById('loanInRefProtocol');
-    input.value = loan.protocol;
+    document.getElementById('loanInRefProtocol').value = loan.protocol;
     renderLoanReference();
-    input.focus();
+    setLoanView('loan_in');
+    document.getElementById('loanInRefProtocol').focus();
   }
 
-  function renderLoansOut(highlightId) {
-    const container = document.getElementById('loanRecords');
-    const q = (document.getElementById('loanSearch').value || '').toLowerCase().trim();
-    const st = document.getElementById('loanFilterStatus').value;
+  function renderLoanUnified(highlightId) {
+    const container = document.getElementById('loanUnifiedRecords');
+    if (!container) return;
+    const query = (document.getElementById('loanUnifiedSearch').value || '').trim().toLocaleLowerCase('pt-BR');
+    const type = document.getElementById('loanUnifiedType').value || 'all';
+    const records = [
+      ...db.loansOut.map(record => ({ record, type: 'out' })),
+      ...db.loansIn.map(record => ({ record, type: 'in' }))
+    ].filter(entry => type === 'all' || entry.type === type)
+      .filter(entry => {
+        const record = entry.record;
+        const terms = [
+          record.protocol, record.refProtocol, record.requester, record.receiver,
+          record.origin, record.sector, record.storekeeper, record.reason, record.notes,
+          ...(record.items || []).map(item => [item.product, item.batch, item.condition].join(' '))
+        ];
+        return !query || terms.join(' ').toLocaleLowerCase('pt-BR').includes(query);
+      })
+      .sort((a, b) => {
+        const timeA = Number(a.record.createdAtEpoch) || parseLoanDate(a.record.createdAt);
+        const timeB = Number(b.record.createdAtEpoch) || parseLoanDate(b.record.createdAt);
+        return timeB - timeA;
+      });
 
-    const list = db.loansOut.filter(l => {
-      if (st && l.status !== st) return false;
-      if (!q) return true;
-      const hay = [
-        l.protocol, l.requester, l.receiver, l.sector, l.storekeeper, l.notes,
-        ...(l.items || []).map(i => `${i.product} ${i.batch}`)
-      ].join(' ').toLowerCase();
-      return hay.includes(q);
-    });
-
-    if (!list.length) {
-      container.innerHTML = '<p class="section-empty">' + (db.loansOut.length ?
-        'Nenhum resultado para estes filtros.' : 'Nenhuma saída de empréstimo registrada.') + '</p>';
+    if (!records.length) {
+      container.innerHTML = '<p class="section-empty">Nenhuma movimentação encontrada.</p>';
       return;
     }
 
-    container.innerHTML = list.map(l => `
-      <div class="record${l.id === highlightId ? ' recent-change' : ''}">
-        <div class="record-head">
-          <div class="record-heading">
-            <span class="protocol">${escapeHtml(l.protocol)}</span>
-            ${loanStatus(l)}
-            <span class="tag">${escapeHtml(l.sector)}</span>
-            ${l.expectedReturn ? `<span class="tag">Prev.: ${escapeHtml(l.expectedReturn)}</span>` : ''}
-          </div>
-          <span class="muted">${escapeHtml(l.createdAt)}</span>
-        </div>
-        <div class="record-grid">
-          <div><b>Motivo:</b> ${escapeHtml(l.reason)}</div>
-          <div><b>Solicitante:</b> ${escapeHtml(l.requester)}</div>
-          <div><b>Recebedor:</b> ${escapeHtml(l.receiver)}</div>
-          <div><b>Almoxarife:</b> ${escapeHtml(l.storekeeper)}</div>
-          <div><b>Devolução:</b> ${escapeHtml(l.returnedAt || 'Em aberto')}</div>
-        </div>
-        <ul>
-          ${(l.items || []).map(i => `<li><b>${escapeHtml(i.product)}</b> — ${escapeHtml(i.quantity)} ${escapeHtml(i.unit)}${i.batch ? ` (Lote/Pat.: ${escapeHtml(i.batch)})` : ''}</li>`).join('')}
-        </ul>
-        ${l.notes ? `<div class="muted"><b>Obs.:</b> ${escapeHtml(l.notes)}</div>` : ''}
-        <div class="record-actions no-print">
-          ${l.status === 'open' ? `<button type="button" class="primary sm" data-action="settle-loan-out" data-value="${escapeHtml(l.id)}">Registrar devolução</button>` : ''}
-          <button type="button" class="secondary sm" data-action="print-loan-out" data-value="${escapeHtml(l.id)}">Imprimir</button>
-        </div>
-      </div>
-    `).join('');
+    container.innerHTML = records.map(entry => {
+      const record = entry.record;
+      const outgoing = entry.type === 'out';
+      const kind = outgoing ? 'Saída' : 'Entrada';
+      const people = outgoing
+        ? '<div><b>Solicitante:</b> ' + escapeHtml(record.requester) + '</div>' +
+          '<div><b>Recebedor:</b> ' + escapeHtml(record.receiver) + '</div>' +
+          '<div><b>Almoxarife:</b> ' + escapeHtml(record.storekeeper) + '</div>' +
+          '<div><b>Motivo:</b> ' + escapeHtml(record.reason || 'Não informado') + '</div>' +
+          (record.expectedReturn ? '<div><b>Previsão informada:</b> ' + escapeHtml(record.expectedReturn) + '</div>' : '')
+        : '<div><b>Origem:</b> ' + escapeHtml(record.origin) + '</div>' +
+          '<div><b>Recebido por:</b> ' + escapeHtml(record.receiver) + '</div>';
+      const items = (record.items || []).map(item =>
+        '<li><b>' + escapeHtml(item.product) + '</b> — ' + escapeHtml(item.quantity) +
+        ' ' + escapeHtml(item.unit) +
+        (item.batch ? ' · Lote/Pat.: ' + escapeHtml(item.batch) : '') +
+        (!outgoing && item.condition ? ' · ' + escapeHtml(item.condition) : '') +
+        '</li>').join('');
+      return '<article class="record loan-transaction' +
+        (record.id === highlightId ? ' recent-change' : '') + '">' +
+        '<div class="record-head"><div class="record-heading">' +
+        '<span class="protocol">' + escapeHtml(record.protocol) + '</span>' +
+        '<span class="tag ' + (outgoing ? 'loan-out-tag' : 'loan-in-tag') + '">' + kind + '</span>' +
+        '<span class="tag">' + escapeHtml(record.sector || '') + '</span>' +
+        (record.refProtocol ? '<span class="tag">Referência: ' + escapeHtml(record.refProtocol) + '</span>' : '') +
+        '</div><span class="muted">' + escapeHtml(record.createdAt || '') + '</span></div>' +
+        '<div class="record-grid">' + people + '</div><ul>' + items + '</ul>' +
+        (record.notes ? '<p class="muted"><b>Observações:</b> ' + escapeHtml(record.notes) + '</p>' : '') +
+        (outgoing ? '<div class="record-actions no-print"><button type="button" class="secondary sm" data-action="print-loan-out" data-value="' +
+          escapeHtml(record.id) + '">Imprimir comprovante</button></div>' : '') +
+        '</article>';
+    }).join('');
+  }
+
+  document.getElementById('loanUnifiedSearch').addEventListener('input', () => renderLoanUnified());
+  document.getElementById('loanUnifiedType').addEventListener('change', () => renderLoanUnified());
+
+  function renderLoansOut(highlightId) {
+    renderLoanUnified(highlightId);
   }
 
   function renderLoansInTab() {
-    const openContainer = document.getElementById('openLoansForEntryList');
-    const q = (document.getElementById('loanOpenSearch').value || '').toLowerCase().trim();
-    const sec = document.getElementById('loanOpenSectorFilter').value;
-
-    const openLoans = db.loansOut.filter(l => {
-      if (l.status !== 'open') return false;
-      if (sec && l.sector !== sec) return false;
-      if (!q) return true;
-      const hay = [
-        l.protocol, l.requester, l.receiver, l.sector,
-        ...(l.items || []).map(i => `${i.product} ${i.batch}`)
-      ].join(' ').toLowerCase();
-      return hay.includes(q);
-    });
-
-    const hasOpenLoans = db.loansOut.some(loan => loan.status === 'open');
-    document.getElementById('loanOpenFilters').hidden = !hasOpenLoans;
-    renderLoanReference();
-    if (!openLoans.length) {
-      openContainer.innerHTML = '<p class="section-empty">' + (hasOpenLoans ?
-        'Nenhum empréstimo em aberto corresponde aos filtros.' : 'Nenhum empréstimo aguardando devolução.') + '</p>';
-    } else {
-      openContainer.innerHTML = openLoans.map(l => `
-        <div class="record">
-          <div class="record-head">
-            <div>
-              <span class="protocol">${escapeHtml(l.protocol)}</span>
-              ${loanStatus(l)}
-              <span class="tag">Empresa: ${escapeHtml(l.sector)}</span>
-            </div>
-            <div class="actions inline-actions">
-              <button type="button" class="secondary sm" data-action="select-loan-reference" data-value="${escapeHtml(l.id)}">Usar protocolo</button>
-              <button type="button" class="primary sm" data-action="settle-loan-out" data-value="${escapeHtml(l.id)}">Dar baixa na devolução</button>
-            </div>
-          </div>
-          <div class="muted">Solicitado por ${escapeHtml(l.requester)} • Recebido por ${escapeHtml(l.receiver)} (${escapeHtml(l.createdAt)})</div>
-          <ul style="margin-top:6px">
-            ${(l.items || []).map(i => `<li>${escapeHtml(i.product)} — ${escapeHtml(i.quantity)} ${escapeHtml(i.unit)}${i.batch ? ` (${escapeHtml(i.batch)})` : ''}</li>`).join('')}
-          </ul>
-        </div>
-      `).join('');
-    }
-
-    const listEl = document.getElementById('loanInRecordsList');
-    if (!db.loansIn.length) {
-      listEl.innerHTML = '<p class="muted">Nenhuma entrada de empréstimo registrada.</p>';
-      return;
-    }
-    listEl.innerHTML = db.loansIn.map(e => `
-      <div class="record">
-        <div class="record-head">
-          <div>
-            <span class="protocol">${escapeHtml(e.protocol)}</span>
-            <span class="tag loan-in-tag">Entrada</span>
-            <span class="tag">${escapeHtml(e.sector)}</span>
-            ${e.refProtocol ? `<span class="tag">Ref.: ${escapeHtml(e.refProtocol)}</span>` : ''}
-          </div>
-          <span class="muted">${escapeHtml(e.createdAt)}</span>
-        </div>
-        <div class="record-grid">
-          <div><b>Origem:</b> ${escapeHtml(e.origin)}</div>
-          <div><b>Recebido por:</b> ${escapeHtml(e.receiver)}</div>
-        </div>
-        <ul>
-          ${(e.items || []).map(i => `<li><b>${escapeHtml(i.product)}</b> — ${escapeHtml(i.quantity)} ${escapeHtml(i.unit)} <span class="tag ${i.condition && i.condition !== 'Íntegro / Conforme' ? 'pending' : 'done'}">${escapeHtml(i.condition || 'Íntegro')}</span></li>`).join('')}
-        </ul>
-        ${e.notes ? `<div class="muted"><b>Obs.:</b> ${escapeHtml(e.notes)}</div>` : ''}
-      </div>
-    `).join('');
+    renderLoanUnified();
   }
-
-  ['loanSearch', 'loanFilterStatus'].forEach(id => {
-    document.getElementById(id).addEventListener('input', renderLoansOut);
-    document.getElementById(id).addEventListener('change', renderLoansOut);
-  });
-
-  ['loanOpenSearch', 'loanOpenSectorFilter'].forEach(id => {
-    document.getElementById(id).addEventListener('input', renderLoansInTab);
-    document.getElementById(id).addEventListener('change', renderLoansInTab);
-  });
 
   function getLoanOutDraftItems() {
     return loanOutItems;
@@ -540,7 +453,6 @@ const {
     getLoanOutDraftItems,
     removeLoanOutItem,
     removeLoanInItem,
-    settleLoanOut,
     selectLoanReference,
   };
 })();
