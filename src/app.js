@@ -77,7 +77,6 @@ const recordActions = {
   'edit-withdrawal': editWithdrawal,
   'print-withdrawal': id => printRecordVoucher(id, 'withdrawal'),
   'delete-withdrawal': deleteWithdrawal,
-  'settle-loan-out': settleLoanOut,
   'select-loan-reference': selectLoanReference,
   'print-loan-out': id => printRecordVoucher(id, 'loan_out'),
   'select-operator': selectOperatorFromList,
