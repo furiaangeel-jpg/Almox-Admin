@@ -316,3 +316,38 @@ button.stat.warn:hover{border-color:var(--amber);background:#fff4d8}
 .receipt-archive-status.ok{display:block;background:var(--primary-light);border-color:#b7dec9;color:var(--primary-dark);font-weight:650}
 .receipt-archive-status.err{display:block;background:var(--red-bg);border-color:#f5c2c7;color:var(--red);font-weight:650}
 .receipt-pdf-export{font-family:Arial,sans-serif}
+
+
+/* Navegação compacta do módulo de empréstimos */
+.loan-intro{margin:-4px 0 14px}
+.loan-workspace-nav{display:flex;gap:8px;flex-wrap:wrap;padding:7px;background:#f4f8f5;border:1px solid var(--line);border-radius:11px;margin:12px 0 14px}
+.loan-view-button{flex:1 1 150px;min-height:40px;padding:8px 12px;background:transparent;color:#365344;border:1px solid transparent}
+.loan-view-button:hover{background:#e8f2ec}
+.loan-view-button.active{background:var(--primary);color:#fff;box-shadow:0 2px 5px #0b5e3c24}
+#loans .loan-view{padding:2px 0 6px}
+#loans .loan-view>h2{margin-top:4px}
+#loans .loan-view>h3:first-child{margin-top:10px}
+.loan-form-footnote{margin-top:12px;padding:9px 11px;background:#f6f9f7;border-radius:8px}
+.loan-transaction .record-grid{margin-top:8px}
+.loan-history-filters{margin-top:12px}
+.loan-history-filters>div{min-width:0}
+
+/* Auditoria recolhida, pesquisável e paginada */
+.audit-panel{margin-top:20px;border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}
+.audit-panel>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:750;color:var(--primary-dark);background:#f4f8f5}
+.audit-panel>summary::-webkit-details-marker{display:none}
+.audit-panel>summary::after{content:"＋";float:right;color:var(--muted)}
+.audit-panel[open]>summary::after{content:"−"}
+.audit-help{margin:12px 14px 8px}
+.audit-toolbar{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:10px 14px}
+.audit-toolbar>div{flex:1;min-width:0}
+.audit-panel .log-table-wrap{margin:0 14px 14px;max-height:420px;overflow:auto}
+.audit-panel .log-tbl{font-size:12px}
+.audit-panel .log-tbl th{position:sticky;top:0;z-index:1}
+.audit-panel .log-tbl td{vertical-align:top}
+@media(max-width:600px){
+  .loan-workspace-nav{display:grid;grid-template-columns:1fr}
+  .loan-view-button{width:100%}
+  .audit-toolbar{align-items:stretch;flex-direction:column}
+  .audit-panel .log-table-wrap{max-height:360px}
+}
