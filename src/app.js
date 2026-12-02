@@ -15,8 +15,7 @@ function activateTab(tabId) {
     target.classList.add('panel-enter');
   }
   if (tabId === 'history') renderHistory();
-  if (tabId === 'loan_out') renderLoansOut();
-  if (tabId === 'loan_in') renderLoansInTab();
+  if (tabId === 'loans') renderLoansOut();
   if (tabId === 'reports') renderReports();
   if (tabId === 'users') renderUsersAndAudit();
   if (tabId === 'stock') renderStock();
@@ -69,7 +68,7 @@ function openFilteredTab(tab, filter, search, value, additionalFilter) {
 
 const recordActions = {
   'show-pending-withdrawals': () => openFilteredTab('history', 'filterStatus', 'search', 'pending', 'filterSector'),
-  'show-open-loans': () => openFilteredTab('loan_out', 'loanFilterStatus', 'loanSearch', 'open'),
+  'show-loans-history': () => { activateTab('loans'); document.querySelector('[data-loan-view="loan_history"]')?.click(); },
   'remove-withdrawal-item': value => removeWithdrawalItem(Number(value)),
   'remove-loan-out-item': value => removeLoanOutItem(Number(value)),
   'remove-loan-in-item': value => removeLoanInItem(Number(value)),
