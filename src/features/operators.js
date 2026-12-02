@@ -245,7 +245,7 @@ const {
       addAudit('Atualização de usuário', `Operador ${existing.name} atualizado (${role})`);
     } else {
       db.users.push({ name, role, pin, active: true });
-      addAudit('Novo usuário', `Operador ${name} cadastrado (${role})`);
+      addAudit('Novo usuário', `Operador ${name} cadastrado (${role})`, name);
     }
 
     if (!db.activeOperator) db.activeOperator = name;
