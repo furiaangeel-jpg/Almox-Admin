@@ -17,7 +17,10 @@ const {
     const opName = targetOperatorName || db.activeOperator;
     const op = getOperatorObj(opName);
     if (!op) {
-      showMsg(document.getElementById('usersMessage'), 'Cadastre um operador antes de realizar movimentações.', 'err');
+      const message = 'Cadastre um operador em Usuários e Auditoria antes de realizar movimentações.';
+      showMsg(document.getElementById('usersMessage'), message, 'err');
+      const status = document.getElementById('operatorStatus');
+      if (status) { status.hidden = false; status.textContent = message; }
       return;
     }
     if (!op.pin) {
@@ -80,6 +83,13 @@ const {
     select.disabled = activeUsers.length === 0;
     const currentOp = getOperatorObj(db.activeOperator);
     document.getElementById('operatorRoleBadge').textContent = currentOp?.role || 'Sem operador';
+    const operatorStatus = document.getElementById('operatorStatus');
+    if (operatorStatus) {
+      operatorStatus.hidden = activeUsers.length > 0;
+      operatorStatus.textContent = activeUsers.length
+        ? ''
+        : 'Cadastre um operador em Usuários e Auditoria para habilitar os registros.';
+    }
 
     const sk = document.getElementById('storekeeper');
     const lsk = document.getElementById('loanStorekeeper');
