@@ -9,11 +9,12 @@ const {
       .reduce((acc, record) => acc + (record.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0), 0);
 
     document.getElementById('statTotal').textContent = db.withdrawals.length;
-    for (const [id, count] of [['statPending', pendingCount], ['statLoansOpen', loanMovementCount]]) {
-      const value = document.getElementById(id);
-      value.textContent = count;
-      value.parentElement.classList.toggle('warn', count > 0);
-    }
+    const pendingValue = document.getElementById('statPending');
+    pendingValue.textContent = pendingCount;
+    pendingValue.parentElement.classList.toggle('warn', pendingCount > 0);
+
+    // Empréstimos são movimentações concluídas; não sinalizar como pendência/alerta.
+    document.getElementById('statLoansOpen').textContent = loanMovementCount;
     document.getElementById('statItems').textContent = totalItemsCount;
 
     const bySector = new Map();
