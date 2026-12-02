@@ -307,13 +307,25 @@
             return;
           }
           const base = cloneDefaultDb();
+          const removedNames = new Set(['Operador Padrão', 'Almoxarife 01', 'Supervisor Plantão']);
+          const importedUsers = Array.isArray(parsed.users)
+            ? parsed.users.filter(user => !removedNames.has(String(user?.name || '').trim()))
+            : [];
+          const importedActiveUsers = importedUsers.filter(user => user.active !== false);
+          const importedActiveOperator = importedActiveUsers.some(user => user.name === parsed.activeOperator)
+            ? parsed.activeOperator
+            : (importedActiveUsers[0]?.name || '');
           db = {
             ...base,
             ...parsed,
-            users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users,
+            users: importedUsers,
+            activeOperator: importedActiveOperator,
             withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
             loansOut: Array.isArray(parsed.loansOut) ? parsed.loansOut : [],
             loansIn: Array.isArray(parsed.loansIn) ? parsed.loansIn : [],
+            stockItems: Array.isArray(parsed.stockItems) ? parsed.stockItems : [],
+            stockMovements: Array.isArray(parsed.stockMovements) ? parsed.stockMovements : [],
+            shiftHandovers: Array.isArray(parsed.shiftHandovers) ? parsed.shiftHandovers : [],
             auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
           };
           addAudit('Importação de backup JSON', `Backup "${file.name}" restaurado por ${confirmedOp}`, confirmedOp);
