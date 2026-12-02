@@ -90,7 +90,7 @@ const {
   function resetLoanOutForm() {
     editingLoanId = null;
     document.getElementById('loanEditBanner').classList.add('hidden');
-    document.getElementById('loanFormTitle').textContent = 'Saída de empréstimo (material / equipamento)';
+    document.getElementById('loanFormTitle').textContent = 'Saída de empréstimo (material / medicamento)';
     document.getElementById('loanRequester').value = '';
     document.getElementById('loanReceiver').value = '';
     document.getElementById('loanSector').value = '';
