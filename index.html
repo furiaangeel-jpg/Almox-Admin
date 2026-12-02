@@ -138,10 +138,13 @@
     <h3>Materiais / medicamentos</h3>
     <div class="item-entry" id="entryBox">
       <div class="product">
-        <label for="productCode">Código do produto (digite ou leia o código de barras)</label>
-        <input id="productCode" autocomplete="off" placeholder="Informe o código do produto aqui" inputmode="text" aria-describedby="productCodeHelp">
-        <small id="productCodeHelp" class="muted">Ao localizar o código no cadastro, a descrição e a unidade serão preenchidas automaticamente.</small>
-        <label for="product">Descrição do produto * <span class="muted" style="font-weight:400">(preenchida pelo código)</span></label>
+        <div class="product-code-field">
+          <label for="productCode">Código do produto <span class="muted" style="font-weight:400">(opcional)</span></label>
+          <input id="productCode" autocomplete="off" placeholder="Digite ou leia o código de barras" inputmode="text" aria-describedby="productCodeHelp productCodeStatus">
+          <small id="productCodeHelp" class="muted">Informe o código para localizar o item cadastrado automaticamente.</small>
+          <small id="productCodeStatus" class="product-code-status" role="status" aria-live="polite"></small>
+        </div>
+        <label for="product">Descrição do produto *</label>
         <input id="product" list="productCatalog" autocomplete="off" placeholder="Digite o nome do material ou medicamento...">
         <datalist id="productCatalog"></datalist>
       </div>
