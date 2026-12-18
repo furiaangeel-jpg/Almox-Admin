@@ -4915,3 +4915,104 @@
 #users [data-subtab-panel="backups"].hidden {
   display: none !important;
 }
+
+
+/* =========================================================
+   BACKUPS — conteúdo integral e rolagem sem compressão
+   ========================================================= */
+@media (min-width: 1041px) {
+  /* A área Usuários pode crescer além da altura visível; a rolagem fica no main. */
+  main:has(> #users:not(.hidden)) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 0;
+    scrollbar-gutter: stable;
+  }
+
+  #users:not(.hidden) {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* O painel de Backups e a grade usam altura pelo conteúdo, nunca linhas fracionadas. */
+#users [data-subtab-panel="backups"]:not(.hidden) {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  height: auto;
+  min-height: max-content;
+  max-height: none;
+  overflow: visible;
+}
+
+#users [data-subtab-panel="backups"] .storage-tiers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: stretch;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: max-content;
+  gap: 16px;
+}
+
+#users [data-subtab-panel="backups"] .storage-tiers > .bento-card {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: max-content;
+  max-height: none;
+  overflow: visible;
+}
+
+#users [data-subtab-panel="backups"] .storage-tiers > .bento-card > .bento-content {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  height: auto;
+  min-height: max-content;
+  max-height: none;
+  overflow: visible;
+  gap: 10px;
+}
+
+#users [data-subtab-panel="backups"] .bento-head {
+  flex: 0 0 auto;
+}
+
+#users [data-subtab-panel="backups"] .backup-diag-strip,
+#users [data-subtab-panel="backups"] .backup-actions {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+#users [data-subtab-panel="backups"] .backup-actions button {
+  flex: 0 0 auto;
+  min-height: 40px;
+}
+
+#users [data-subtab-panel="backups"] .backup-diag-hash {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Mantém as subtelas inativas realmente ocultas. */
+#users [data-subtab-panel="backups"].hidden {
+  display: none !important;
+}
