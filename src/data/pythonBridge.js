@@ -105,6 +105,12 @@
       const remoteRevision = Number(remoteData?.revision || 0);
       const localHasRecords = countRecords(localData) > 0;
       const remoteHasRecords = countRecords(remoteData) > 0;
+      const sameGeneration = String(localData?.generationId || 'default') ===
+        String(remoteData?.generationId || 'default');
+      const localChangedAt = Date.parse(localData?.lastModifiedAt || '') || 0;
+      const remoteChangedAt = Date.parse(remoteData?.lastModifiedAt || '') || 0;
+      const localIsNewer = localRevision > remoteRevision ||
+        (localRevision === remoteRevision && sameGeneration && localChangedAt > remoteChangedAt);
       const identical = sameJson(localData, remoteData);
 
       if (hasLocalData && !identical) {
@@ -115,7 +121,7 @@
         );
       }
 
-      if (hasLocalData && !identical && localRevision > remoteRevision) {
+      if (hasLocalData && !identical && sameGeneration && localIsNewer) {
         const saved = await writeState(localData, remote.version, 'Recuperação de dados locais mais recentes');
         serverVersion = saved.version;
         active = true;
@@ -127,7 +133,7 @@
         return { enabled: true, data: localData };
       }
 
-      if (hasLocalData && !identical && localRevision === remoteRevision &&
+      if (hasLocalData && !identical && sameGeneration && localRevision === remoteRevision &&
           localHasRecords && (!remoteHasRecords || countRecords(localData) > countRecords(remoteData))) {
         const saved = await writeState(localData, remote.version, 'Reconciliação de cópia local com mais registros');
         serverVersion = saved.version;

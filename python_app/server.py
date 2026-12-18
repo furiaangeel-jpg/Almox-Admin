@@ -381,7 +381,23 @@ class AlmoxHandler(SimpleHTTPRequestHandler):
         except ValueError:
             return str(translated)
 
+    def _trusted_local_request(self):
+        origin = self.headers.get("Origin")
+        allowed_origins = {
+            "http://127.0.0.1:" + str(PORT),
+            "http://localhost:" + str(PORT)
+        }
+        host = self.headers.get("Host", "")
+        allowed_hosts = {
+            "127.0.0.1:" + str(PORT),
+            "localhost:" + str(PORT)
+        }
+        return (not origin or origin in allowed_origins) and host in allowed_hosts
+
     def do_PUT(self):
+        if not self._trusted_local_request():
+            self._json(403, {"ok": False, "error": "Origem não autorizada para gravação local."})
+            return
         if urlsplit(self.path).path != "/api/state":
             self._json(404, {"ok": False, "error": "Rota de API não encontrada."})
             return
@@ -396,6 +412,9 @@ class AlmoxHandler(SimpleHTTPRequestHandler):
             self._error(exc)
 
     def do_POST(self):
+        if not self._trusted_local_request():
+            self._json(403, {"ok": False, "error": "Origem não autorizada para gravação local."})
+            return
         path = urlsplit(self.path).path
         try:
             body = self._body()
