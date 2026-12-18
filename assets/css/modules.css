@@ -4859,3 +4859,52 @@
 :root[data-theme="dark"] .chart-callout-txt {
   fill: #ecf5f0;
 }
+
+
+/* Backups: cartões em largura integral, sem comprimir o painel de persistência */
+#users [data-subtab-panel="backups"] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+#users [data-subtab-panel="backups"] .storage-tiers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+}
+#users [data-subtab-panel="backups"] .storage-tiers > .bento-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: max-content;
+  height: auto;
+  overflow: visible;
+}
+#users [data-subtab-panel="backups"] .bento-content {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+  gap: 10px;
+}
+#users [data-subtab-panel="backups"] .backup-diag-strip,
+#users [data-subtab-panel="backups"] .backup-actions {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#users [data-subtab-panel="backups"] .backup-actions button {
+  min-height: 40px;
+}
+#users [data-subtab-panel="backups"] .backup-diag-hash {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
