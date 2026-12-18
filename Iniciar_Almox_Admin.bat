@@ -42,7 +42,7 @@ if not defined PYTHON (
   winget install --id Python.Python.3.12 --exact --scope user --silent --accept-package-agreements --accept-source-agreements
   if errorlevel 1 goto MANUAL_INSTALL
 
-  set "CANDIDATE="py -3""
+  set "CANDIDATE=py -3"
   call :TEST_PYTHON
   if not defined PYTHON if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
     set "CANDIDATE="%LOCALAPPDATA%\Programs\Python\Python312\python.exe""
@@ -64,7 +64,7 @@ if errorlevel 1 (
 exit /b
 
 :TEST_PYTHON
-% CANDIDATE% -c "import sys, tkinter; raise SystemExit(0 if sys.version_info >= (3,10) else 1)" >nul 2>nul
+%CANDIDATE% -c "import sys, tkinter; raise SystemExit(0 if sys.version_info >= (3,10) else 1)" >nul 2>nul
 if not errorlevel 1 set "PYTHON=%CANDIDATE%"
 exit /b
 
