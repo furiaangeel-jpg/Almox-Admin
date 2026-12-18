@@ -5016,3 +5016,34 @@
 #users [data-subtab-panel="backups"].hidden {
   display: none !important;
 }
+
+
+/* O terceiro cartão (Pontos de Restauração) é irmão de .storage-tiers no HTML. */
+#users [data-subtab-panel="backups"] > .bento-card {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: max-content;
+  max-height: none;
+  overflow: visible;
+}
+#users [data-subtab-panel="backups"] > .bento-card > .bento-content {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  height: auto;
+  min-height: max-content;
+  max-height: none;
+  overflow: visible;
+}
+#users [data-subtab-panel="backups"] .backup-history-scroll {
+  flex: 0 1 auto;
+  min-height: 72px;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
