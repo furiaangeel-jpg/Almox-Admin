@@ -2,25 +2,25 @@
 
 Sistema local de gestão do almoxarifado hospitalar.
 
-## Inicialização simples no Windows
+## Windows — somente dois executáveis
 
-Na pasta principal (a mesma que contém `index.html`):
+Baixe os dois arquivos na seção **Releases** do GitHub:
 
-- **INICIAR_ALMOX.vbs**: abre o sistema no navegador padrão sem deixar uma janela do CMD aberta.
-- **ATUALIZAR_ALMOX.vbs**: baixa a versão atual da branch `main`, faz uma cópia de segurança do código e atualiza os arquivos do aplicativo.
+- **Almox-Admin.exe** — abre o sistema no navegador padrão, sem janela do CMD.
+- **Atualizador_Almox.exe** — verifica a versão publicada no GitHub e atualiza os arquivos do aplicativo.
 
-Os scripts usam recursos nativos do Windows (Windows Script Host e PowerShell 5.1). Não exigem Python, Node.js ou um executável empacotado.
+Página de downloads: https://github.com/furiaangeel-jpg/Almox-Admin/releases/latest
 
-## Preservação dos dados
+Coloque os dois executáveis na pasta principal da sua cópia atual do Almox-Admin, ao lado de `index.html`. Não mova a pasta do sistema que já contém seus dados locais. Depois, use somente os dois executáveis.
 
-O atualizador substitui somente `index.html`, `src`, `assets/css` e `assets/img`. Ele **não altera** `bkps`, `comprovantes`, arquivos JSON de backup, nem o armazenamento do navegador.
+O projeto compila os executáveis automaticamente pelo GitHub Actions. O computador que vai usar o sistema não precisa ter Python ou Node.js instalados.
 
-**Importante:** execute o inicializador sempre a partir da mesma pasta e no mesmo perfil de navegador usados anteriormente. O armazenamento local do navegador é vinculado à origem/caminho; mover o projeto para outra pasta ou alternar entre GitHub Pages e `file://` pode fazer o navegador mostrar uma base diferente, sem que a base antiga tenha sido apagada.
+## Proteção dos dados
 
-Antes de atualizar, feche a aba do Almox-Admin. Ao terminar, abra novamente pelo `INICIAR_ALMOX.vbs`. O atualizador guarda uma cópia dos arquivos de programa em `%LOCALAPPDATA%\Almox-Admin\code-backups`.
+O atualizador substitui somente `index.html`, `src`, `assets/css` e `assets/img`. Ele não substitui a pasta `bkps`, a pasta `comprovantes`, arquivos JSON de backup nem o armazenamento do navegador. Antes de atualizar, fecha a aba do sistema; ao terminar, abra novamente pelo `Almox-Admin.exe`.
 
-## Recuperação e migração
+Antes de qualquer atualização, o atualizador cria uma cópia dos arquivos do programa em `%LOCALAPPDATA%\Almox-Admin\code-backups` e tenta restaurar o código anterior se a substituição falhar.
 
-Não importe um JSON apenas porque ele está disponível no repositório. Confira primeiro os operadores e as quantidades de registros. Mantenha cópias separadas dos backups originais e não substitua a pasta `bkps` sem validação.
+**Atenção:** os registros da versão web ficam no armazenamento do navegador, associado ao caminho/origem e ao perfil do navegador. Mover o projeto para outra pasta ou alternar entre `file://` e GitHub Pages pode fazer o navegador abrir uma base diferente. Por isso, coloque os executáveis na pasta original que já contém o `index.html` usado com os registros atuais. Não importe um JSON sem antes conferir operadores e quantidades de registros.
 
-A versão Python/SQLite experimental está em uma branch separada e não é necessária para abrir esta versão web.
+A versão Python/SQLite experimental não é necessária para esta versão web.
