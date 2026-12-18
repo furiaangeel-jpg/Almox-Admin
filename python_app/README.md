@@ -1,16 +1,21 @@
 # Almox-Admin — edição Python / SQLite
 
-## Iniciar como um aplicativo do Windows
+## Iniciar sem executável empacotado
 
-A versão de uso deve ser baixada como **AlmoxAdmin.exe** na seção Releases da branch Python. O executável inclui o runtime Python; não exige Python instalado, PATH ou configuração dos aliases da Microsoft Store.
+Esta alternativa evita o arquivo `AlmoxAdmin.exe`, que pode ser removido por antivírus por ser um executável Python recém-gerado.
 
-1. Abra https://github.com/furiaangeel-jpg/Almox-Admin/releases.
-2. Baixe o executável \`AlmoxAdmin.exe\` da publicação mais recente com etiqueta \`python-v...\`.
-3. Salve-o em uma pasta sua, por exemplo \`Documentos\\Almox-Admin\`, e execute com duplo clique.
-4. A janela inicial tem **Abrir sistema**, **Verificar atualizações**, **Abrir pasta dos dados** e **Exportar backup JSON**.
-5. Mantenha o inicializador aberto durante o uso pelo navegador. Fechar o inicializador encerra o servidor local.
+1. Baixe o ZIP completo da branch `python-migration-safe`:
+   https://github.com/furiaangeel-jpg/Almox-Admin/archive/refs/heads/python-migration-safe.zip
+2. Extraia tudo para uma pasta local, por exemplo `Documentos\\Almox-Admin`.
+3. Dê dois cliques em `Iniciar_Almox_Admin.bat`, na raiz da pasta.
+4. O inicializador procura Python 3.10+; se não encontrar, tenta instalar Python 3.12 por usuário usando o WinGet oficial.
+5. Quando abrir a janela Almox-Admin, use **Abrir sistema**.
 
-O workflow publica uma versão de prévia quando a branch \`python-migration-safe\` recebe alterações. O botão Atualizar consulta essas publicações, baixa o executável e substitui a instalação depois que o programa fecha. A atualização não modifica a pasta do banco.
+Não é necessário baixar nem executar `AlmoxAdmin.exe`. O código Python permanece em texto e é executado pelo interpretador oficial instalado no Windows.
+
+Se o WinGet não estiver disponível, o inicializador informa o endereço oficial python.org. Na instalação manual, marque **Add python.exe to PATH**.
+
+O botão de atualização automática do inicializador é exclusivo da build empacotada. Nesta modalidade sem EXE, acompanhe as atualizações pelo repositório e baixe o ZIP mais recente; substitua os arquivos do programa sem apagar a pasta de dados.
 
 ## Dados e preservação
 
