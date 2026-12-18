@@ -11,14 +11,14 @@
 <link rel="stylesheet" href="assets/css/motion.css?v=20261202-80">
 <link rel="stylesheet" href="assets/css/shell.css?v=20261204-89">
 <link rel="stylesheet" href="assets/css/components.css?v=20261204-91">
-<link rel="stylesheet" href="assets/css/modules.css?v=20261218-102">
+<link rel="stylesheet" href="assets/css/modules.css?v=20261218-103">
 <link rel="stylesheet" href="assets/css/print.css?v=20261204-91">
 <script defer src="src/ui/errors.js?v=20261202-40"></script>
 <script defer src="src/core/crypto.js?v=20261202-40"></script>
 <script defer src="src/core/validation.js?v=20261204-89"></script>
 <script defer src="src/data/persistence.js?v=20261202-40"></script>
 <script defer src="src/data/storage.js?v=20261204-89"></script>
-<script defer src="src/core/security.js?v=20261202-40"></script>
+<script defer src="src/core/security.js?v=20261218-1"></script>
 <script defer src="src/data/drafts.js?v=20261202-40"></script>
 <script defer src="src/core/almoxCore.js?v=20261202-54"></script>
 <script defer src="src/ui/icons.js?v=20261202-72"></script>
@@ -28,7 +28,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <script defer src="src/data/receipts.js?v=20261202-60"></script>
 <script defer src="src/features/reports.js?v=20261204-98"></script>
-<script defer src="src/ui/loginGate.js?v=20261202-52"></script>
+<script defer src="src/ui/loginGate.js?v=20261218-1"></script>
 <script defer src="src/features/operators.js?v=20261204-88"></script>
 <script defer src="src/features/stock.js?v=20261204-98"></script>
 <script defer src="src/features/withdrawals.js?v=20261204-96"></script>
@@ -117,7 +117,37 @@
         <span class="login-btn-label">Entrar</span>
         <svg class="login-btn-arrow" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
+      <button type="button" class="login-recovery-trigger" id="loginForgotPinBtn" aria-expanded="false" aria-controls="loginPinRecoveryPanel" hidden>Esqueci meu PIN</button>
     </form>
+
+    <section id="loginPinRecoveryPanel" class="login-recovery-panel" aria-label="Redefinição de PIN com Supervisor" hidden>
+      <div>
+        <strong>Redefinição assistida</strong>
+        <p class="login-recovery-note">Selecione um Supervisor autorizado. Ele deverá validar o próprio PIN antes de cadastrar um novo PIN para o operador escolhido acima.</p>
+      </div>
+      <div class="login-field">
+        <label for="loginRecoverySupervisor">Supervisor autorizador</label>
+        <select id="loginRecoverySupervisor"></select>
+      </div>
+      <div class="login-field">
+        <label for="loginRecoverySupervisorPin">PIN do Supervisor</label>
+        <input id="loginRecoverySupervisorPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN do Supervisor">
+      </div>
+      <div class="login-field">
+        <label for="loginRecoveryNewPin">Novo PIN do operador</label>
+        <input id="loginRecoveryNewPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="4 a 6 números">
+      </div>
+      <div class="login-field">
+        <label for="loginRecoveryConfirmPin">Confirmar novo PIN</label>
+        <input id="loginRecoveryConfirmPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Repita o novo PIN">
+      </div>
+      <p id="loginRecoveryHint" class="login-recovery-note" aria-live="polite"></p>
+      <div id="loginRecoveryMessage" class="status-msg login-error" role="status" aria-live="polite"></div>
+      <div class="login-recovery-actions">
+        <button type="button" class="secondary sm" id="loginRecoveryCancelBtn">Cancelar</button>
+        <button type="button" class="primary sm" id="loginRecoverySubmitBtn">Autorizar e redefinir</button>
+      </div>
+    </section>
   </div>
 </section>
 
