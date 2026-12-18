@@ -28,7 +28,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <script defer src="src/data/receipts.js?v=20261202-60"></script>
 <script defer src="src/features/reports.js?v=20261204-98"></script>
-<script defer src="src/ui/loginGate.js?v=20261218-1"></script>
+<script defer src="src/ui/loginGate.js?v=20261218-2"></script>
 <script defer src="src/features/operators.js?v=20261204-88"></script>
 <script defer src="src/features/stock.js?v=20261204-98"></script>
 <script defer src="src/features/withdrawals.js?v=20261204-96"></script>
@@ -123,7 +123,11 @@
     <section id="loginPinRecoveryPanel" class="login-recovery-panel" aria-label="Redefinição de PIN com Supervisor" hidden>
       <div>
         <strong>Redefinição assistida</strong>
-        <p class="login-recovery-note">Selecione um Supervisor autorizado. Ele deverá validar o próprio PIN antes de cadastrar um novo PIN para o operador escolhido acima.</p>
+        <p class="login-recovery-note">Escolha qualquer conta ativa que terá o PIN definido ou redefinido. Um Supervisor diferente deverá validar o próprio PIN para autorizar.</p>
+      </div>
+      <div class="login-field">
+        <label for="loginRecoveryTarget">Operador que terá o PIN redefinido</label>
+        <select id="loginRecoveryTarget"></select>
       </div>
       <div class="login-field">
         <label for="loginRecoverySupervisor">Supervisor autorizador</label>
