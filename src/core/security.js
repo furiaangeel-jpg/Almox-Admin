@@ -311,7 +311,7 @@ const AuthService = (() => {
 
     const cleanPin = String(newPin || '').trim();
     const cleanConfirm = String(confirmPin || '').trim();
-    if (!/^\\d{4,6}$/.test(cleanPin)) {
+    if (!/^\d{4,6}$/.test(cleanPin)) {
       return { ok: false, error: 'O novo PIN deve conter de 4 a 6 números.' };
     }
     if (cleanPin !== cleanConfirm) {
