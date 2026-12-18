@@ -303,33 +303,19 @@ const AuthService = (() => {
     return { ok: true, user, session };
   }
 
-  async function resetOperatorPinBySupervisor(targetOperatorName, supervisorName, supervisorPin, newPin, confirmPin) {
+  async function resetOperatorPin(targetOperatorName, newPin, confirmPin) {
     if (typeof StorageReadyPromise !== 'undefined') await StorageReadyPromise;
 
     const target = findActiveUser(targetOperatorName);
     if (!target) return { ok: false, error: 'Operador selecionado inválido ou inativo.' };
-    if (target.name === supervisorName) {
-      return { ok: false, error: 'O Supervisor autorizador precisa ser diferente do operador que terá o PIN redefinido.' };
-    }
 
     const cleanPin = String(newPin || '').trim();
     const cleanConfirm = String(confirmPin || '').trim();
-    if (!/^\d{4,6}$/.test(cleanPin)) {
+    if (!/^\\d{4,6}$/.test(cleanPin)) {
       return { ok: false, error: 'O novo PIN deve conter de 4 a 6 números.' };
     }
     if (cleanPin !== cleanConfirm) {
       return { ok: false, error: 'Os novos PINs digitados não conferem.' };
-    }
-
-    const supervisor = findActiveUser(supervisorName);
-    if (!supervisor || supervisor.role !== 'Supervisor' || !hasPermission(supervisor.role, 'user:manage')) {
-      return { ok: false, error: 'Somente um Supervisor ativo pode autorizar esta redefinição.' };
-    }
-
-    const authorization = await verifyCredential(supervisorName, supervisorPin);
-    if (!authorization.ok) return authorization;
-    if (authorization.user.role !== 'Supervisor' || !hasPermission(authorization.user.role, 'user:manage')) {
-      return { ok: false, error: 'O perfil informado não possui permissão para redefinir PINs.' };
     }
 
     const previousUser = { ...target };
@@ -348,9 +334,10 @@ const AuthService = (() => {
       delete target.pin;
 
       addAudit(
-        'Redefinição de PIN',
-        `PIN de ${target.name} definido ou redefinido mediante autorização do Supervisor ${authorization.user.name}.`,
-        authorization.user.name
+        'Redefinição local de PIN',
+        `PIN de ${target.name} definido ou redefinido pela tela de login, sem validação adicional de identidade.`,
+        'Recuperação local (sem autenticação)',
+        { targetOperator: target.name, authorization: 'none' }
       );
       saveDb({ silentSync: true });
       clearThrottle(target.name);
@@ -407,7 +394,7 @@ const AuthService = (() => {
     verifyCredential,
     loginWithPin,
     setupFirstPinAndLogin,
-    resetOperatorPinBySupervisor,
+    resetOperatorPin,
     logout
   };
 })();
