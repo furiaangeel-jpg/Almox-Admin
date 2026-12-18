@@ -303,6 +303,74 @@ const AuthService = (() => {
     return { ok: true, user, session };
   }
 
+  async function resetOperatorPinBySupervisor(targetOperatorName, supervisorName, supervisorPin, newPin, confirmPin) {
+    if (typeof StorageReadyPromise !== 'undefined') await StorageReadyPromise;
+
+    const target = findActiveUser(targetOperatorName);
+    if (!target) return { ok: false, error: 'Operador selecionado inválido ou inativo.' };
+    if (!target.hasPin && !target.pinHash && !target.pin) {
+      return { ok: false, error: 'Esta conta ainda está no primeiro acesso. Selecione-a na tela de login e defina o PIN inicial.' };
+    }
+    if (target.name === supervisorName) {
+      return { ok: false, error: 'O Supervisor autorizador precisa ser diferente do operador que terá o PIN redefinido.' };
+    }
+
+    const cleanPin = String(newPin || '').trim();
+    const cleanConfirm = String(confirmPin || '').trim();
+    if (!/^\\d{4,6}$/.test(cleanPin)) {
+      return { ok: false, error: 'O novo PIN deve conter de 4 a 6 números.' };
+    }
+    if (cleanPin !== cleanConfirm) {
+      return { ok: false, error: 'Os novos PINs digitados não conferem.' };
+    }
+
+    const supervisor = findActiveUser(supervisorName);
+    if (!supervisor || supervisor.role !== 'Supervisor' || !hasPermission(supervisor.role, 'user:manage')) {
+      return { ok: false, error: 'Somente um Supervisor ativo pode autorizar esta redefinição.' };
+    }
+
+    const authorization = await verifyCredential(supervisorName, supervisorPin);
+    if (!authorization.ok) return authorization;
+    if (authorization.user.role !== 'Supervisor' || !hasPermission(authorization.user.role, 'user:manage')) {
+      return { ok: false, error: 'O perfil informado não possui permissão para redefinir PINs.' };
+    }
+
+    const previousUser = { ...target };
+    const previousAudit = Array.isArray(db.auditLog) ? db.auditLog.slice() : [];
+    const previousMeta = {
+      revision: db.revision,
+      schemaVersion: db.schemaVersion,
+      stationId: db.stationId,
+      lastModifiedAt: db.lastModifiedAt,
+      lastModifiedBy: db.lastModifiedBy
+    };
+
+    try {
+      const credential = await CryptoService.createPinCredential(cleanPin);
+      Object.assign(target, credential, { hasPin: true, factorySeed: false });
+      delete target.pin;
+
+      addAudit(
+        'Redefinição de PIN',
+        `PIN de ${target.name} redefinido mediante autorização do Supervisor ${authorization.user.name}.`,
+        authorization.user.name
+      );
+      saveDb({ silentSync: true });
+      clearThrottle(target.name);
+
+      return { ok: true, user: target };
+    } catch (error) {
+      Object.keys(target).forEach(key => delete target[key]);
+      Object.assign(target, previousUser);
+      db.auditLog = previousAudit;
+      Object.assign(db, previousMeta);
+      return {
+        ok: false,
+        error: 'Não foi possível salvar a redefinição no navegador. Nenhum PIN foi confirmado como alterado.'
+      };
+    }
+  }
+
   function logout(reason = 'Saída manual do operador') {
     const prev = readSession();
     writeSession(null);
@@ -342,6 +410,7 @@ const AuthService = (() => {
     verifyCredential,
     loginWithPin,
     setupFirstPinAndLogin,
+    resetOperatorPinBySupervisor,
     logout
   };
 })();
