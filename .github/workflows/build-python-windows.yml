@@ -1,0 +1,46 @@
+name: Build Windows executable
+
+on:
+  push:
+    branches:
+      - python-migration-safe
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build dependency
+        run: python -m pip install --upgrade pyinstaller
+      - name: Run storage tests
+        run: python -m unittest discover -s python_app/tests -v
+      - name: Create build version
+        shell: pwsh
+        run: |
+          $version = "0.1.${{ github.run_number }}"
+          '{"version":"' + $version + '"}' | Set-Content -Path python_app/version.json -Encoding utf8
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build standalone Windows executable
+        shell: pwsh
+        run: |
+          python -m py_compile python_app/server.py python_app/desktop.py python_app/updater.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name AlmoxAdmin --distpath dist --workpath build --paths python_app --add-data "index.html;." --add-data "assets;assets" --add-data "src;src" --add-data "python_app/version.json;python_app" python_app/desktop.py
+      - name: Publish preview release for the updater
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: python-v${{ env.APP_VERSION }}
+          name: Almox-Admin Python v${{ env.APP_VERSION }}
+          target_commitish: python-migration-safe
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          files: dist/AlmoxAdmin.exe

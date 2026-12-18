@@ -111,6 +111,9 @@ function saveDb(options = {}) {
   try {
     serialized = serializeSafeDb(db);
     localStorage.setItem(DB_KEY, serialized);
+    if (typeof PythonStorageBridge !== 'undefined' && PythonStorageBridge.isEnabled()) {
+      PythonStorageBridge.persist(JSON.parse(serialized)).catch(() => {});
+    }
     const banner = document.getElementById('globalErrorBanner');
     if (banner && banner.textContent.includes('Falha crítica ao gravar dados')) {
       banner.textContent = '';
@@ -332,6 +335,14 @@ const StorageReadyPromise = (async () => {
       db.schemaVersion = typeof PersistenceService !== 'undefined' ? PersistenceService.SCHEMA_VERSION : 4;
       localStorage.setItem(DB_KEY, serializeSafeDb(db));
     } catch {}
+  }
+
+  if (typeof PythonStorageBridge !== 'undefined' && PythonStorageBridge.isPythonOrigin()) {
+    const pythonState = await PythonStorageBridge.initialize(db, Boolean(rawStored));
+    if (pythonState?.enabled && pythonState.data) {
+      db = normalizeDb(pythonState.data);
+      try { localStorage.setItem(DB_KEY, serializeSafeDb(db)); } catch {}
+    }
   }
 
   if (typeof PersistenceService !== 'undefined') {

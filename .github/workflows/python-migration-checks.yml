@@ -1,0 +1,24 @@
+name: Python migration checks
+
+on:
+  push:
+    branches:
+      - python-migration-safe
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python application
+        run: python -m py_compile python_app/server.py
+      - name: Run migration storage tests
+        run: python -m unittest discover -s python_app/tests -v
