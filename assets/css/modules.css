@@ -4908,3 +4908,10 @@
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+
+/* Backups: respeita o estado oculto controlado pelas subtabs. O seletor de layout
+   não pode reexibir o painel quando outra aba (Operadores/Auditoria) está ativa. */
+#users [data-subtab-panel="backups"].hidden {
+  display: none !important;
+}
