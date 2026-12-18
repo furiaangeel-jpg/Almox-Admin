@@ -1,0 +1,380 @@
+/* Aurora Background Engine & Motion Orchestrator (Emerald Edition) */
+
+/* Camada 1: Pearl base + Ambient Mesh Gradients multi-direcionais */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  pointer-events: none;
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(ellipse 68% 54% at 88% 6%, var(--aurora-2) 0%, transparent 66%),
+    radial-gradient(ellipse 52% 46% at 18% 92%, var(--aurora-3) 0%, transparent 64%),
+    radial-gradient(ellipse 46% 40% at 54% 48%, rgba(23, 107, 80, 0.045) 0%, transparent 70%);
+}
+
+/* Camada 3: Textura geométrica micro-dot sutil (substitui grid quadriculado rígido) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  opacity: 0.048;
+  background-image: radial-gradient(var(--emerald-forest) 0.85px, transparent 0.85px);
+  background-size: 24px 24px;
+}
+
+.ambient-layer {
+  position: fixed;
+  inset: 0 0 0 var(--sidebar-w);
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  transition: left var(--dur-standard) var(--ease);
+}
+
+/* Camada 2: Aurora blobs suaves GPU-only (sem blur animado caro) */
+.ambient-glow {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.ambient-glow-a {
+  right: -4%;
+  top: -12%;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, var(--aurora-1) 0%, rgba(141, 185, 164, 0.09) 42%, transparent 72%);
+}
+.ambient-glow-b {
+  left: -4%;
+  bottom: -16%;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, var(--aurora-2) 0%, rgba(184, 138, 76, 0.05) 45%, transparent 72%);
+}
+.ambient-glow-c {
+  left: 34%;
+  top: 24%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(228, 239, 232, 0.55) 0%, transparent 70%);
+}
+
+/* Camada 4: Spotlight global interativo acompanhando o cursor */
+.cursor-ambient-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    540px circle at var(--mouse-x, 50vw) var(--mouse-y, 32vh),
+    var(--spotlight-global) 0%,
+    transparent 70%
+  );
+}
+
+.ambient-contour {
+  position: absolute;
+  right: -40px;
+  top: -30px;
+  width: min(640px, 52vw);
+  height: auto;
+  opacity: 0.03;
+  color: var(--forest);
+}
+
+/* Cards reativos com Spotlight local + borda responsiva */
+.spotlight-card {
+  position: relative;
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--card-active, 0);
+  background: radial-gradient(
+    320px circle at var(--card-x, 50%) var(--card-y, 50%),
+    var(--spotlight-card) 0%,
+    transparent 68%
+  );
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.magnetic-btn {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition:
+    transform var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    box-shadow var(--dur-hover) var(--ease);
+}
+
+@media (max-width: 1040px) {
+  .ambient-layer { left: 0; }
+}
+@media (min-width: 1041px) {
+  body[data-sidebar="recolhido"] .ambient-layer { left: var(--sidebar-collapsed-w); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Ambient mesh drift orgânico lento (22s / 28s GPU-only) */
+  .ambient-glow-a {
+    animation: hop-ambient-drift var(--dur-ambient) ease-in-out infinite alternate;
+  }
+  .ambient-glow-b {
+    animation: hop-ambient-drift-b var(--dur-ambient-b) ease-in-out infinite alternate;
+  }
+  .hero-topo-svg {
+    animation: hop-hero-topo-drift var(--dur-hero-topo) ease-in-out infinite alternate;
+  }
+
+  /* Page Transition & Surface Reveal */
+  .panel-enter {
+    animation: hop-panel-enter var(--dur-enter) var(--ease) backwards;
+  }
+
+  /* Stagger de entrada dos KPI cards e Bento Cards (55ms) */
+  .panel-enter .kpi-card,
+  .panel-enter .metric-card {
+    animation: hop-stagger-up var(--dur-enter) var(--ease) backwards;
+  }
+  .panel-enter .kpi-card:nth-child(2),
+  .panel-enter .metric-card:nth-child(2) { animation-delay: calc(var(--dur-stagger) * 1); }
+  .panel-enter .kpi-card:nth-child(3),
+  .panel-enter .metric-card:nth-child(3) { animation-delay: calc(var(--dur-stagger) * 2); }
+  .panel-enter .kpi-card:nth-child(4),
+  .panel-enter .metric-card:nth-child(4) { animation-delay: calc(var(--dur-stagger) * 3); }
+
+  .panel-enter .bento-grid > :nth-child(1) { animation: hop-stagger-up var(--dur-enter) var(--ease) 70ms backwards; }
+  .panel-enter .bento-grid > :nth-child(2) { animation: hop-stagger-up var(--dur-enter) var(--ease) 125ms backwards; }
+  .panel-enter .bento-grid > :nth-child(3) { animation: hop-stagger-up var(--dur-enter) var(--ease) 180ms backwards; }
+  .panel-enter .bento-grid > :nth-child(4) { animation: hop-stagger-up var(--dur-enter) var(--ease) 235ms backwards; }
+
+  /* Data Flow & Progress Transition */
+  .panel-enter .bar-fill {
+    transform-origin: left;
+    animation: hop-bar-fill var(--dur-chart) var(--ease) 50ms backwards;
+  }
+
+  .panel-enter .chart-svg .chart-bar-rect {
+    transform-origin: bottom;
+    animation: hop-chart-rise var(--dur-chart) var(--ease) calc(var(--bar-idx, 0) * 35ms + 60ms) backwards;
+  }
+
+  .panel-enter .donut-seg {
+    animation: hop-donut-reveal var(--dur-chart) var(--ease) 90ms backwards;
+  }
+
+  .lifecycle-fill,
+  .stock-level-fill {
+    transition: width var(--dur-standard) var(--ease);
+  }
+
+  /* Wizard / Stepper Flow */
+  .wizard-anim-next {
+    animation: hop-wizard-next var(--dur-fast) var(--ease) backwards;
+  }
+  .wizard-anim-prev {
+    animation: hop-wizard-prev var(--dur-fast) var(--ease) backwards;
+  }
+
+  /* Row & Success / Error Moments */
+  .item-row {
+    animation: hop-item-enter var(--dur-fast) var(--ease) backwards;
+  }
+
+  .completion-banner {
+    animation: hop-success-reveal var(--dur-reveal) var(--ease) backwards;
+  }
+
+  .recent-change {
+    animation: hop-pulse-confirm var(--dur-data) var(--ease);
+  }
+
+  .status-msg.err {
+    animation: hop-error-reveal var(--dur-fast) var(--ease) backwards;
+  }
+
+  .app-toast.is-visible {
+    animation: hop-toast-enter var(--dur-fast) var(--ease) backwards;
+  }
+
+  /* Context Drawer, Popover Dropdown & Modal Transitions */
+  .detail-drawer-backdrop {
+    transition: opacity var(--dur-standard) var(--ease);
+  }
+  .detail-drawer {
+    transition: transform var(--dur-standard) var(--ease), opacity var(--dur-fast) var(--ease);
+  }
+
+  .row-menu-popover {
+    transform-origin: top right;
+    animation: hop-popover-in var(--dur-micro) var(--ease) backwards;
+  }
+
+  .modal-backdrop:not(.hidden) {
+    animation: hop-modal-fade var(--dur-micro) var(--ease) backwards;
+  }
+  .modal-backdrop:not(.hidden) .modal-card {
+    animation: hop-modal-card-in var(--dur-fast) var(--ease) backwards;
+  }
+
+  /* Transições táteis padronizadas */
+  button, .tab, .subtab-btn, .hub-tab-btn, .wizard-step-btn, .bottom-nav-btn, .sidebar-search-btn, .sidebar-foot-btn, .sidebar-compact-btn {
+    transition:
+      background-color var(--dur-micro) var(--ease),
+      border-color var(--dur-micro) var(--ease),
+      color var(--dur-micro) var(--ease),
+      box-shadow var(--dur-fast) var(--ease),
+      opacity var(--dur-micro) var(--ease),
+      transform var(--dur-instant) var(--ease);
+  }
+
+  .record, .user-card, .handover-card, .metric-card, .stat, .shortcut-tile, .alert-row, table.data-grid tbody tr {
+    transition:
+      background-color var(--dur-hover) var(--ease),
+      border-color var(--dur-hover) var(--ease),
+      box-shadow var(--dur-hover) var(--ease),
+      transform var(--dur-hover) var(--ease);
+  }
+
+  .surface-base, .surface-elevated, .surface-critical {
+    transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+  }
+
+  @media (hover: hover) {
+    button:not(:disabled):active { transform: scale(var(--scale-press)); }
+
+    button.primary { position: relative; overflow: hidden; }
+    button.primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.16) 50%, transparent 78%);
+      transform: translateX(-125%);
+      transition: transform var(--dur-reveal) var(--ease);
+      pointer-events: none;
+    }
+    button.primary:not(:disabled):hover::after { transform: translateX(125%); }
+
+    .metric-card.is-interactive:hover,
+    .stat.is-interactive:hover,
+    .shortcut-tile:hover {
+      border-color: var(--spotlight-border);
+      background-color: var(--surface-solid);
+      box-shadow: var(--shadow-md), var(--inner-highlight);
+      transform: translateY(var(--lift-hover));
+    }
+
+    .user-card:hover, .handover-card:hover, .alert-row.is-clickable:hover {
+      border-color: var(--sage);
+      background-color: #fffffd;
+      box-shadow: var(--shadow-sm);
+    }
+  }
+}
+
+@keyframes hop-hero-topo-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-18px, 8px, 0) scale(1.03); }
+}
+
+@keyframes hop-ambient-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-24px, 16px, 0) scale(1.06); }
+}
+
+@keyframes hop-ambient-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(22px, -18px, 0) scale(1.05); }
+}
+
+@keyframes hop-panel-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hop-stagger-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hop-donut-reveal {
+  from { opacity: 0.2; stroke-dashoffset: 264; }
+  to { opacity: 1; }
+}
+
+@keyframes hop-wizard-next {
+  from { opacity: 0; transform: translateX(var(--shift-step)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hop-wizard-prev {
+  from { opacity: 0; transform: translateX(calc(var(--shift-step) * -1)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hop-item-enter {
+  from { opacity: 0; transform: translateY(4px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hop-success-reveal {
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hop-error-reveal {
+  0% { opacity: 0; transform: translateY(-3px); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes hop-bar-fill {
+  from { transform: scaleX(0.16); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes hop-chart-rise {
+  from { transform: scaleY(0.1); opacity: 0.4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes hop-pulse-confirm {
+  0% { background-color: var(--mist); }
+  100% { background-color: #ffffff; }
+}
+
+@keyframes hop-toast-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hop-popover-in {
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hop-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hop-modal-card-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-ambient-spotlight, .spotlight-card::before { display: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

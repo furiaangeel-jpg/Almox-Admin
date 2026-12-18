@@ -10,11 +10,16 @@ const {
 
   function setStatus(message, state = 'info') {
     const el = document.getElementById('receiptArchiveStatus');
+    const badge = document.getElementById('archiveChannelBadge');
+    if (badge) {
+      badge.textContent = state === 'ok' ? 'Autorizada' : state === 'error' ? 'Bloqueada' : 'Pendente';
+      badge.className = `tag ${state === 'ok' ? 'done' : state === 'error' ? 'exp-err' : 'pending'}`;
+    }
     if (!el) return;
     el.hidden = false;
     el.textContent = message;
-    el.className = state === 'ok' ? 'status-msg ok'
-      : state === 'error' ? 'status-msg err'
+    el.className = state === 'ok' ? 'receipt-archive-status ok'
+      : state === 'error' ? 'receipt-archive-status err'
       : 'receipt-archive-status';
   }
 

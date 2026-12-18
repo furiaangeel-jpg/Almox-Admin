@@ -1,0 +1,298 @@
+/* Design System 2.0 — Hospital Operations Premium (Fase 01) */
+:root {
+  color-scheme: light;
+
+  /* Tipografia */
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+
+  /* Paleta Emerald Edition — Signature Visual Experience */
+  --emerald-forest: #0D3025;
+  --emerald-core: #176B50;
+  --emerald-sage: #8DB9A4;
+  --emerald-mist: #E4EFE8;
+  --emerald-pearl: #F6F8F5;
+  --emerald-amber: #B88A4C;
+
+  --forest-950: #081F19;
+  --forest-900: #0D3025;
+  --forest-700: #176B50;
+  --sage-400: #8DB9A4;
+  --surface-ivory: #F6F8F5;
+
+  --forest: #0D3025;
+  --forest-deep: #082018;
+  --forest-mid: #124837;
+  --institutional: #176B50;
+  --institutional-hover: #11553F;
+  --sage: #8DB9A4;
+  --sage-soft: #B9D2C4;
+  --mist: #E4EFE8;
+
+  /* Premium Surface System (5 Níveis) + Aurora Mesh Tokens */
+  --canvas: #F6F8F5;
+  --surface-base: rgba(255, 255, 255, 0.80);
+  --surface-elevated: rgba(255, 255, 255, 0.92);
+  --surface-interactive: rgba(255, 255, 255, 0.88);
+  --surface-highlight: linear-gradient(135deg, #0D3025 0%, #124837 52%, #176B50 100%);
+  --surface-critical: rgba(253, 240, 238, 0.94);
+
+  --surface: var(--surface-elevated);
+  --surface-solid: #FFFFFF;
+  --surface-soft: #F9FBF8;
+  --surface-tint: #EEF4F0;
+  --border: rgba(13, 48, 37, 0.085);
+  --border-strong: rgba(13, 48, 37, 0.16);
+  --divider: rgba(13, 48, 37, 0.06);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --inner-hero-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  --aurora-1: rgba(23, 107, 80, 0.13);
+  --aurora-2: rgba(141, 185, 164, 0.21);
+  --aurora-3: rgba(184, 138, 76, 0.068);
+  --glow-a: var(--aurora-1);
+  --glow-b: var(--aurora-2);
+  --glow-c: var(--aurora-3);
+  --spotlight-global: rgba(23, 107, 80, 0.065);
+  --spotlight-card: rgba(23, 107, 80, 0.055);
+  --spotlight-hero: rgba(141, 185, 164, 0.19);
+  --spotlight-border: rgba(23, 107, 80, 0.30);
+
+  /* Texto */
+  --ink: #1b2a23;
+  --ink-soft: #36493f;
+  --muted: #586a60;
+
+  /* Estados Semânticos */
+  --ok-bg: #e7f3eb;
+  --ok-border: #b3d5bf;
+  --ok-ink: #125337;
+
+  --warn-bg: #fbf3e5;
+  --warn-border: #dfc08f;
+  --warn-ink: #895f24;
+
+  --err-bg: #fdf0ee;
+  --err-border: #e4b1a8;
+  --err-ink: #97281d;
+
+  --info-bg: #edf4fc;
+  --info-border: #bdd3ee;
+  --info-ink: #1b4986;
+
+  --violet-bg: #f3effb;
+  --violet-ink: #5d2b91;
+
+  /* Escala de Espaçamento & Densidade */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Dimensões e 4 Famílias de Layout */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --sidebar-w: 272px;
+  --sidebar-collapsed-w: 72px;
+  --topbar-h: 54px;
+  --app-max-w: 100%;
+  --maxw-dashboard: 100%;
+  --maxw-focused: 960px;
+  --maxw-grid: 100%;
+  --maxw-settings: 1360px;
+  --app-pad: clamp(12px, 1.35vw, 24px);
+
+  /* Elevação & Estados Interativos */
+  --shadow-xs: 0 1px 2px rgba(18, 51, 40, 0.04);
+  --shadow-sm: 0 1px 3px rgba(18, 51, 40, 0.05), 0 6px 18px rgba(18, 51, 40, 0.04);
+  --shadow-md: 0 4px 12px rgba(18, 51, 40, 0.07), 0 16px 34px rgba(18, 51, 40, 0.09);
+  --shadow-lg: 0 14px 44px rgba(10, 28, 21, 0.22);
+  --shadow-focus: 0 0 0 3px rgba(22, 94, 67, 0.16);
+  --hover-bg: #fafcf9;
+  --hover-border: #9cb9a9;
+  --active-ring: rgba(22, 94, 67, 0.14);
+
+  /* Camadas Z-Index Padronizadas */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-sidebar: 40;
+  --z-login: 45;
+  --z-backdrop: 70;
+  --z-drawer: 900;
+  --z-popover: 940;
+  --z-modal: 960;
+  --z-palette: 980;
+  --z-toast: 995;
+
+  /* Motion Orchestrator — Tokens Centralizados (Fase III) */
+  --dur-instant: 110ms;
+  --dur-click: 110ms;
+  --dur-micro: 160ms;
+  --dur-tooltip: 175ms;
+  --dur-hover: 200ms;
+  --dur-fast: 210ms;
+  --dur-btn: 195ms;
+  --dur-card: 210ms;
+  --dur-nav: 255ms;
+  --dur-expand: 255ms;
+  --dur-view: 260ms;
+  --dur-drawer: 260ms;
+  --dur-standard: 380ms;
+  --dur-enter: 420ms;
+  --dur-stagger: 55ms;
+  --dur-reveal: 440ms;
+  --dur-num: 620ms;
+  --dur-data: 740ms;
+  --dur-chart: 760ms;
+  --dur-ambient: 26s;
+  --dur-ambient-b: 34s;
+  --dur-hero-topo: 32s;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --lift-hover: -2px;
+  --shift-step: 16px;
+  --scale-press: 0.985;
+  --mouse-x: 50vw;
+  --mouse-y: 32vh;
+}
+
+/* Tema Escuro — Plantão Noturno (Emerald Night Edition) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #07130f;
+  --surface-base: rgba(13, 32, 26, 0.86);
+  --surface-elevated: rgba(16, 40, 32, 0.94);
+  --surface-interactive: rgba(18, 44, 35, 0.90);
+  --surface-critical: rgba(74, 24, 22, 0.92);
+
+  --surface: var(--surface-elevated);
+  --surface-solid: #102820;
+  --surface-soft: #0c211a;
+  --surface-tint: #133227;
+  --border: rgba(141, 185, 164, 0.16);
+  --border-strong: rgba(141, 185, 164, 0.28);
+  --divider: rgba(141, 185, 164, 0.12);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --aurora-1: rgba(23, 107, 80, 0.22);
+  --aurora-2: rgba(54, 148, 114, 0.14);
+  --aurora-3: rgba(184, 138, 76, 0.09);
+  --spotlight-global: rgba(52, 211, 153, 0.06);
+  --spotlight-card: rgba(141, 185, 164, 0.075);
+  --spotlight-border: rgba(110, 231, 183, 0.34);
+
+  --forest: #b8e3cd;
+  --institutional: #34d399;
+  --institutional-hover: #6ee7b7;
+  --mist: #14362a;
+
+  --ink: #ecf5f0;
+  --ink-soft: #c2d8cd;
+  --muted: #8fae9f;
+
+  --ok-bg: rgba(16, 85, 58, 0.36);
+  --ok-border: rgba(52, 211, 153, 0.36);
+  --ok-ink: #6ee7b7;
+
+  --warn-bg: rgba(120, 74, 18, 0.34);
+  --warn-border: rgba(245, 158, 11, 0.38);
+  --warn-ink: #fcd34d;
+
+  --err-bg: rgba(127, 29, 29, 0.38);
+  --err-border: rgba(248, 113, 113, 0.38);
+  --err-ink: #fca5a5;
+
+  --info-bg: rgba(30, 58, 138, 0.32);
+  --info-border: rgba(96, 165, 250, 0.35);
+  --info-ink: #93c5fd;
+
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --hover-bg: #15362b;
+  --hover-border: rgba(141, 185, 164, 0.42);
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background-color: #0b1c16;
+  border-color: rgba(141, 185, 164, 0.26);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus {
+  background-color: #10271f;
+}
+
+:root[data-theme="dark"] button.primary {
+  background: var(--emerald-core);
+  border-color: var(--emerald-core);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] button.primary:hover:not(:disabled) {
+  background: #1d805f;
+  border-color: #1d805f;
+}
+
+:root[data-theme="dark"] .quick-chip.is-active {
+  background: var(--emerald-core);
+  border-color: var(--emerald-core);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] select option {
+  background-color: #0d241c;
+  color: #ecf5f0;
+}
+
+:root[data-theme="dark"] .modal-card {
+  background: #0d231b;
+  border-color: rgba(141, 185, 164, 0.28);
+}
+
+:root[data-theme="dark"] table.log-tbl tbody tr:nth-child(even),
+:root[data-theme="dark"] table.data-grid tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+:root[data-theme="dark"] .user-card:hover,
+:root[data-theme="dark"] .handover-card:hover,
+:root[data-theme="dark"] .alert-row.is-clickable:hover {
+  background-color: #15362b;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font-size: clamp(14px, 0.22vw + 12.4px, 16.5px);
+  scroll-padding-top: 24px;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-family: var(--font-ui);
+  line-height: 1.48;
+  color: var(--ink);
+  background-color: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, h4, p { margin: 0; }
+:focus-visible { outline: 2px solid var(--institutional); outline-offset: 2px; }
+[hidden], .hidden { display: none !important; }

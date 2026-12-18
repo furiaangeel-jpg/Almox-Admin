@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 4,
+  "revision": 1,
+  "stationId": "estacao_f6d9022e-18ba-4c75-a874-bfe20c05a1cb",
+  "lastModifiedBy": "",
+  "lastModifiedAt": "",
+  "users": [
+    {
+      "name": "Operador Padrão",
+      "role": "Almoxarife",
+      "active": true,
+      "_updatedAt": 1796229977155,
+      "hasPin": false
+    },
+    {
+      "name": "Almoxarife 01",
+      "role": "Almoxarife",
+      "active": false,
+      "_updatedAt": 1796229977155,
+      "hasPin": true,
+      "pinSalt": "69cf31f61feffb5faa72c070aa8a5e05",
+      "pinHash": "71bc8219f1510d823857fda10cda2f22951a34cd603408feb47a5dc2f4d6b502",
+      "pinIter": 100000,
+      "pinAlgo": "PBKDF2-SHA256"
+    },
+    {
+      "name": "Supervisor Plantão",
+      "role": "Supervisor",
+      "active": true,
+      "_updatedAt": 1796229977155,
+      "hasPin": true,
+      "pinSalt": "4ba97e6bdb1739bf0cbd9dabc7e9f35e",
+      "pinHash": "a623343085e27524f5383e02f65c63d77078bdb0357e6b400427462f77961ac6",
+      "pinIter": 100000,
+      "pinAlgo": "PBKDF2-SHA256"
+    },
+    {
+      "name": "ALEX SANDRO",
+      "role": "Almoxarife",
+      "active": true,
+      "_updatedAt": 1796229977155,
+      "hasPin": true,
+      "pinSalt": "414255ce785f7ccab5f33d47a9dc828e",
+      "pinHash": "2c381e5ac0ca1e236107c8059c173637e99f67f74adaa12d03ff5381f03c701a",
+      "pinIter": 100000,
+      "pinAlgo": "PBKDF2-SHA256"
+    },
+    {
+      "name": "Ithalo Rodrigo da Luz Dias",
+      "role": "Supervisor",
+      "active": true,
+      "_updatedAt": 1796229977155,
+      "hasPin": true,
+      "pinSalt": "041bbf08ab2c5c48e72ee51d1c85b583",
+      "pinHash": "b4c11b3080aa2edd59c59451070f2b639ef9944103ca3994678149b894778ab7",
+      "pinIter": 100000,
+      "pinAlgo": "PBKDF2-SHA256"
+    }
+  ],
+  "withdrawals": [
+    {
+      "id": "w_1795541269275_k5tm",
+      "protocol": "SAI-000002",
+      "createdAt": "24/11/2026, 14:27:49",
+      "createdBy": "ALEX SANDRO",
+      "requester": "ALEX",
+      "receiver": "ALEX",
+      "sector": "Almoxarifado",
+      "storekeeper": "ALEX SANDRO",
+      "reason": "Urgência / Emergência assistencial",
+      "notes": "",
+      "items": [
+        {
+          "product": "DIPIRONA",
+          "quantity": 1,
+          "unit": "Unidade",
+          "batch": "SACSC",
+          "expiry": "2026-05"
+        }
+      ],
+      "status": "done",
+      "erpReq": "EQWDWD",
+      "updatedAt": "24/11/2026, 14:31:00",
+      "updatedBy": "ALEX SANDRO",
+      "_updatedAt": 1795541460000
+    }
+  ],
+  "loansOut": [
+    {
+      "id": "l_1795644892916_on5x",
+      "protocol": "EMP-000001",
+      "createdAt": "25/11/2026, 19:14:52",
+      "createdBy": "Ithalo Rodrigo da Luz Dias",
+      "requester": "COORDENADORA DE ALMOXARIFADO - ALESSANDRA",
+      "receiver": "JANDER",
+      "sector": "HMAR - HOSPITAL MATERNIDADE DE ANGRA DOS REIS",
+      "storekeeper": "ITHALO DIAS",
+      "expectedReturn": "",
+      "reason": "Empréstimo temporário entre empresas / unidades",
+      "notes": "PREVISÃO DE DEVOLUÇÃO, SEMANA QUE VEM",
+      "items": [
+        {
+          "product": "TOUCA DESCARTAVEL C/ ELASTICO - PCT C/ 100",
+          "quantity": 6,
+          "unit": "Pacote",
+          "batch": "",
+          "expiry": ""
+        }
+      ],
+      "status": "open",
+      "returnedAt": null,
+      "_updatedAt": 1795644892000
+    }
+  ],
+  "loansIn": [],
+  "stockItems": [
+    {
+      "id": "st_1795644808553_8zb6r",
+      "code": "36448",
+      "name": "TOUCA DESCARTAVEL C/ ELASTICO - PCT C/ 100",
+      "category": "MATERIAL HOSPITALAR",
+      "unit": "Pacote",
+      "minimum": 0,
+      "location": "RUA B/ EST MAT HOSP 3/ PRATELEIRA 3",
+      "quantity": 0,
+      "active": true,
+      "createdAt": "25/11/2026, 19:13:28",
+      "_updatedAt": 1795644808000
+    }
+  ],
+  "stockMovements": [],
+  "shiftHandovers": [],
+  "auditLog": [
+    {
+      "id": "aud_26ccbadb-d0f2-42cf-a9b2-b3982a9755b1",
+      "isoTs": "2026-12-02T16:46:17.108Z",
+      "ts": "02/12/2026, 13:46:17",
+      "operator": "ALEX SANDRO",
+      "stationId": "estacao_f6d9022e-18ba-4c75-a874-bfe20c05a1cb",
+      "action": "Login na plataforma",
+      "details": "Sessão iniciada por ALEX SANDRO (Almoxarife)"
+    },
+    {
+      "ts": "02/12/2026, 09:25:44",
+      "operator": "ALEX SANDRO",
+      "action": "Importação de backup JSON",
+      "details": "Backup \"almox_backup.json\" restaurado por ALEX SANDRO"
+    },
+    {
+      "ts": "26/11/2026, 14:41:04",
+      "operator": "ALEX SANDRO",
+      "action": "Importação de backup JSON",
+      "details": "Backup \"2026-11-26T17-40-25-294Z_3bf59fec-1d66-48ae-96d2-b3a310757cef_restore.json\" restaurado por ALEX SANDRO"
+    },
+    {
+      "ts": "26/11/2026, 14:39:12",
+      "operator": "Ithalo Rodrigo da Luz Dias",
+      "action": "Backup JSON",
+      "details": "Backup exportado pelo operador"
+    },
+    {
+      "ts": "25/11/2026, 19:14:52",
+      "operator": "Ithalo Rodrigo da Luz Dias",
+      "action": "Saída de empréstimo",
+      "details": "Protocolo EMP-000001 aberto — Empresa solicitante: HMAR - HOSPITAL MATERNIDADE DE ANGRA DOS REIS"
+    },
+    {
+      "ts": "25/11/2026, 19:13:28",
+      "operator": "Ithalo Rodrigo da Luz Dias",
+      "action": "Cadastro de material no estoque",
+      "details": "Material TOUCA DESCARTAVEL C/ ELASTICO - PCT C/ 100 cadastrado com saldo inicial 0 Pacote"
+    },
+    {
+      "ts": "25/11/2026, 19:05:39",
+      "operator": "Ithalo Rodrigo da Luz Dias",
+      "action": "Troca de operador",
+      "details": "Operador alterado para Ithalo Rodrigo da Luz Dias"
+    },
+    {
+      "ts": "25/11/2026, 19:05:20",
+      "operator": "ALEX SANDRO",
+      "action": "Novo usuário",
+      "details": "Operador Ithalo Rodrigo da Luz Dias cadastrado (Supervisor)"
+    },
+    {
+      "ts": "24/11/2026, 16:04:38",
+      "operator": "Operador Padrão",
+      "action": "Importação de backup JSON",
+      "details": "Backup \"almox_v44_backup_2026-11-24.json\" restaurado por Operador Padrão"
+    },
+    {
+      "ts": "24/11/2026, 14:41:11",
+      "operator": "Operador Padrão",
+      "action": "Importação de backup JSON",
+      "details": "Backup \"almox_v44_backup_2026-11-24.json\" restaurado por Operador Padrão"
+    },
+    {
+      "ts": "24/11/2026, 14:40:14",
+      "operator": "ALEX SANDRO",
+      "action": "Backup JSON",
+      "details": "Backup exportado pelo operador"
+    },
+    {
+      "ts": "24/11/2026, 14:35:22",
+      "operator": "ALEX SANDRO",
+      "action": "Backup JSON",
+      "details": "Backup exportado pelo operador"
+    },
+    {
+      "ts": "24/11/2026, 14:33:55",
+      "operator": "ALEX SANDRO",
+      "action": "Troca de operador",
+      "details": "Operador alterado para ALEX SANDRO"
+    },
+    {
+      "ts": "24/11/2026, 14:33:13",
+      "operator": "Operador Padrão",
+      "action": "Troca de operador",
+      "details": "Operador alterado para Operador Padrão"
+    },
+    {
+      "ts": "24/11/2026, 14:31:00",
+      "operator": "ALEX SANDRO",
+      "action": "Edição de retirada",
+      "details": "Protocolo SAI-000002 atualizado por ALEX SANDRO"
+    },
+    {
+      "ts": "24/11/2026, 14:29:19",
+      "operator": "ALEX SANDRO",
+      "action": "Exclusão de retirada",
+      "details": "Protocolo SAI-000001 removido"
+    },
+    {
+      "ts": "24/11/2026, 14:28:28",
+      "operator": "ALEX SANDRO",
+      "action": "Requisição ERP",
+      "details": "SAI-000002 vinculado à req. EQWDWD"
+    },
+    {
+      "ts": "24/11/2026, 14:28:02",
+      "operator": "ALEX SANDRO",
+      "action": "Status de retirada",
+      "details": "SAI-000002 marcado como pendente"
+    },
+    {
+      "ts": "24/11/2026, 14:28:00",
+      "operator": "ALEX SANDRO",
+      "action": "Status de retirada",
+      "details": "SAI-000002 marcado como lançado"
+    },
+    {
+      "ts": "24/11/2026, 14:27:49",
+      "operator": "ALEX SANDRO",
+      "action": "Nova retirada",
+      "details": "Protocolo SAI-000002 criado para Almoxarifado (1 item/itens)"
+    },
+    {
+      "ts": "24/11/2026, 14:16:41",
+      "operator": "ALEX SANDRO",
+      "action": "Requisição ERP",
+      "details": "SAI-000001 vinculado à req. 121515112"
+    },
+    {
+      "ts": "24/11/2026, 14:16:00",
+      "operator": "ALEX SANDRO",
+      "action": "Nova retirada",
+      "details": "Protocolo SAI-000001 criado para Almoxarifado (1 item/itens)"
+    },
+    {
+      "ts": "24/11/2026, 14:09:29",
+      "operator": "ALEX SANDRO",
+      "action": "Exclusão de retirada",
+      "details": "Protocolo SAI-000001 removido"
+    },
+    {
+      "ts": "24/11/2026, 14:08:35",
+      "operator": "ALEX SANDRO",
+      "action": "Edição de retirada",
+      "details": "Protocolo SAI-000001 atualizado por ALEX SANDRO"
+    },
+    {
+      "ts": "24/11/2026, 14:07:56",
+      "operator": "ALEX SANDRO",
+      "action": "Status de retirada",
+      "details": "SAI-000001 marcado como pendente"
+    },
+    {
+      "ts": "24/11/2026, 14:07:55",
+      "operator": "ALEX SANDRO",
+      "action": "Status de retirada",
+      "details": "SAI-000001 marcado como lançado"
+    },
+    {
+      "ts": "24/11/2026, 14:07:38",
+      "operator": "ALEX SANDRO",
+      "action": "Nova retirada",
+      "details": "Protocolo SAI-000001 criado para CME (1 item/itens)"
+    },
+    {
+      "ts": "24/11/2026, 14:06:32",
+      "operator": "ALEX SANDRO",
+      "action": "Troca de operador",
+      "details": "Operador alterado para ALEX SANDRO"
+    },
+    {
+      "ts": "24/11/2026, 14:06:23",
+      "operator": "Operador Padrão",
+      "action": "Novo usuário",
+      "details": "Operador ALEX SANDRO cadastrado (Almoxarife)"
+    },
+    {
+      "ts": "24/11/2026, 14:06:06",
+      "operator": "Operador Padrão",
+      "action": "Cadastro de usuário",
+      "details": "Almoxarife 01 marcado como inativo"
+    }
+  ],
+  "deletedRecords": [],
+  "generationId": "fb22cd75-85c1-4ce0-b83e-b23381548d48",
+  "restoredAt": 1796214344528,
+  "lastBackupAt": "26/11/2026, 14:39:12",
+  "_backupMeta": {
+    "formatVersion": "4.0",
+    "schemaVersion": 4,
+    "reason": "Sincronização compartilhada bkps",
+    "exportedAt": "2026-12-02T16:46:17.160Z",
+    "exportedBy": "ALEX SANDRO",
+    "stationId": "estacao_f6d9022e-18ba-4c75-a874-bfe20c05a1cb",
+    "revision": 1,
+    "generationId": "fb22cd75-85c1-4ce0-b83e-b23381548d48",
+    "checksumSha256": "5fa554a745a98c04d401f98cf6be194247bbdddc5154846aeccd50b4fe8140fd",
+    "counts": {
+      "users": 5,
+      "withdrawals": 1,
+      "loansOut": 1,
+      "loansIn": 0,
+      "stockItems": 1,
+      "stockMovements": 0,
+      "shiftHandovers": 0
+    }
+  }
+}

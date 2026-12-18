@@ -1,21 +1,58 @@
 const {
   triggerVoucherPrint,
   printRecordVoucher,
+  saveVoucherPdf,
 } = (() => {
   let activePrintRecord = null;
   let activePrintType = 'withdrawal'; // 'withdrawal' | 'loan_out' | 'loan_in'
+  let activePrintTwoCopies = null;
+  let pendingPrintRequest = null;
 
   function shouldPrintTwoCopies(sourceContext = 'withdrawal') {
-    if (sourceContext === 'loan_out') {
-      const cb = document.getElementById('loanTwoCopiesCheck');
-      return cb ? !!cb.checked : true;
-    }
+    if (typeof activePrintTwoCopies === 'boolean') return activePrintTwoCopies;
     if (sourceContext === 'history') {
       const cb = document.getElementById('historyTwoCopies');
       return cb ? !!cb.checked : true;
     }
-    const cb = document.getElementById('twoCopiesCheck');
-    return cb ? !!cb.checked : true;
+    return sourceContext === 'loan_out';
+  }
+
+  const CODE39_MAP = Object.freeze({
+    '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn',
+    '4': 'nnnwwnnnw', '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw',
+    '8': 'wnnwnnwnn', '9': 'nnwwnnwnn', 'A': 'wnnnnwnnw', 'B': 'nnwnnwnnw',
+    'C': 'wnwnnwnnn', 'D': 'nnnnwwnnw', 'E': 'wnnnwwnnn', 'F': 'nnwnwwnnn',
+    'G': 'nnnnnwwnw', 'H': 'wnnnnwwnn', 'I': 'nnwnnwwnn', 'J': 'nnnnwwwnn',
+    'K': 'wnnnnnnww', 'L': 'nnwnnnnww', 'M': 'wnwnnnnwn', 'N': 'nnnnwnnww',
+    'O': 'wnnnwnnwn', 'P': 'nnwnwnnwn', 'Q': 'nnnnnnwww', 'R': 'wnnnnnwwn',
+    'S': 'nnwnnnwwn', 'T': 'nnnnwnwwn', 'U': 'wwnnnnnnw', 'V': 'nwwnnnnnw',
+    'W': 'wwwnnnnnn', 'X': 'nwnnwnnnw', 'Y': 'wwnnwnnnn', 'Z': 'nwwnwnnnn',
+    '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '*': 'nwnnwnwnn'
+  });
+
+  function buildCode39Svg(text) {
+    const clean = String(text || '').toUpperCase().replace(/[^0-9A-Z\-. ]/g, '');
+    if (!clean) return '';
+    const full = `*${clean}*`;
+    const narrow = 1.4;
+    const wide = 3.4;
+    const gap = 1.4;
+    const h = 24;
+    let x = 0;
+    const rects = [];
+    for (let c = 0; c < full.length; c += 1) {
+      const pattern = CODE39_MAP[full[c]] || CODE39_MAP['-'];
+      for (let i = 0; i < pattern.length; i += 1) {
+        const w = pattern[i] === 'w' ? wide : narrow;
+        if (i % 2 === 0) {
+          rects.push(`<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${h}" fill="#0d3025"/>`);
+        }
+        x += w;
+      }
+      x += gap;
+    }
+    const totalW = Math.ceil(x);
+    return `<svg class="print-barcode-svg" viewBox="0 0 ${totalW} ${h}" width="${Math.min(180, totalW)}" height="24" role="img" aria-label="Código de barras ${escapeHtml(clean)}">${rects.join('')}</svg>`;
   }
 
   function buildSingleViaHtml(rec, type, viaLabel, isLoanOut) {
@@ -60,11 +97,16 @@ const {
       ? 'COMPROVANTE DE ENTRADA DE EMPRÉSTIMO'
       : 'COMPROVANTE DE RETIRADA AVULSA';
 
+    const barcodeSvg = rec.protocol && rec.protocol !== 'RASCUNHO' ? buildCode39Svg(rec.protocol) : '';
+
     return `
       <div class="print-via">
         <div class="print-via-head">
-          <span class="print-via-title">ALMOX HOSPITALAR • ${docTitle}</span>
-          <span class="print-via-badge">${escapeHtml(viaLabel)} • ${escapeHtml(rec.protocol || '')}</span>
+          <div class="print-via-title-wrap">
+            <span class="print-via-title">ALMOX HOSPITALAR • ${docTitle}</span>
+            <span class="print-via-badge">${escapeHtml(viaLabel)} • ${escapeHtml(rec.protocol || '')}</span>
+          </div>
+          ${barcodeSvg ? `<div class="print-barcode-wrap">${barcodeSvg}</div>` : ''}
         </div>
         <div class="print-meta">
           <div><b>Protocolo:</b> ${escapeHtml(rec.protocol || '-')}</div>
@@ -128,12 +170,57 @@ const {
     }
   }
 
-  function triggerVoucherPrint(rec = null, type = 'withdrawal', context = 'withdrawal') {
-    const twoCopies = shouldPrintTwoCopies(context);
+  function executeVoucherPrint(rec, type, twoCopies) {
     activePrintRecord = rec;
     activePrintType = type;
-    renderPrintVoucherArea(rec, type, twoCopies);
+    activePrintTwoCopies = Boolean(twoCopies);
+    renderPrintVoucherArea(rec, type, activePrintTwoCopies);
     window.print();
+  }
+
+  function closePrintCopiesModal() {
+    const modal = document.getElementById('printCopiesModal');
+    if (modal) modal.classList.add('hidden');
+    pendingPrintRequest = null;
+  }
+
+  function openPrintCopiesModal(rec, type) {
+    const modal = document.getElementById('printCopiesModal');
+    if (!modal) {
+      executeVoucherPrint(rec, type, false);
+      return;
+    }
+    pendingPrintRequest = { rec, type };
+    modal.classList.remove('hidden');
+    modal.querySelector('[data-print-copies="1"]')?.focus();
+  }
+
+  document.getElementById('printCopiesModal')?.addEventListener('click', event => {
+    const choice = event.target.closest?.('[data-print-copies]');
+    if (choice && pendingPrintRequest) {
+      const { rec, type } = pendingPrintRequest;
+      const twoCopies = choice.dataset.printCopies === '2';
+      closePrintCopiesModal();
+      executeVoucherPrint(rec, type, twoCopies);
+      return;
+    }
+    if (event.target.id === 'printCopiesModal' || event.target.closest?.('#printCopiesCancelBtn')) {
+      closePrintCopiesModal();
+    }
+  });
+
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && pendingPrintRequest) {
+      closePrintCopiesModal();
+    }
+  });
+
+  function triggerVoucherPrint(rec = null, type = 'withdrawal', context = 'withdrawal', options = {}) {
+    if (typeof options?.twoCopies === 'boolean') {
+      executeVoucherPrint(rec, type, options.twoCopies);
+      return;
+    }
+    openPrintCopiesModal(rec, type);
   }
 
   window.addEventListener('beforeprint', () => {
@@ -146,6 +233,7 @@ const {
 
   window.addEventListener('afterprint', () => {
     activePrintRecord = null;
+    activePrintTwoCopies = null;
   });
 
   async function saveVoucherPdf(rec, type = 'withdrawal', context = 'history') {

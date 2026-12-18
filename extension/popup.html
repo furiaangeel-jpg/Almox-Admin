@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Almox Kanban Sync</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --ink: #12211b;
+      --muted: #5a6d64;
+      --accent: #0f6b47;
+      --accent-soft: #e6f3ed;
+      --border: #dce5df;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 360px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 14px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0b4c33, #116847);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .header p {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      opacity: 0.88;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .status-row:last-child { margin-bottom: 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill.ok { background: var(--accent-soft); color: var(--accent); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .actions {
+      display: grid;
+      gap: 8px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.96); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #eef3f0;
+      color: var(--ink);
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+    .progress-wrap {
+      display: none;
+      margin-top: 8px;
+    }
+    .progress-wrap.active { display: block; }
+    .progress-track {
+      height: 7px;
+      background: #e5ece8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+    .progress-text {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .msg {
+      margin-top: 8px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .msg.err { color: #b91c1c; }
+    .msg.ok { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Almox Kanban Sync</h1>
+    <p>Coleta automática das páginas na sessão aberta</p>
+  </div>
+
+  <div class="card">
+    <div class="status-row">
+      <span>Aba do Kanban</span>
+      <span id="kanbanTabBadge" class="pill warn">Verificando...</span>
+    </div>
+    <div class="status-row">
+      <span>Última coleta</span>
+      <span id="lastSyncInfo" style="color:var(--muted);font-size:11.5px">Nunca</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <label for="estoqueIdInput">Estoque ID</label>
+        <input id="estoqueIdInput" type="text" value="143" placeholder="143">
+      </div>
+      <div>
+        <label for="pageParamInput">Parâm. página</label>
+        <input id="pageParamInput" type="text" value="auto" placeholder="auto">
+      </div>
+    </div>
+    <div>
+      <label for="urlHintInput">Trecho da URL do Kanban</label>
+      <input id="urlHintInput" type="text" value="compras" placeholder="compras">
+    </div>
+    <label class="check-row">
+      <input id="autoSyncCheck" type="checkbox">
+      <span>Sincronizar automaticamente ao abrir o Almox-Admin</span>
+    </label>
+  </div>
+
+  <div class="actions">
+    <button id="syncBtn" class="btn-primary" type="button">Sincronizar Kanban → Almox-Admin</button>
+    <button id="downloadBtn" class="btn-secondary" type="button">Baixar JSON consolidado</button>
+  </div>
+
+  <div id="progressWrap" class="progress-wrap">
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    <div id="progressText" class="progress-text">Iniciando coleta...</div>
+  </div>
+
+  <div id="statusMsg" class="msg"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

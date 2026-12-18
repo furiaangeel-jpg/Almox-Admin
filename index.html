@@ -4,538 +4,2140 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Almoxarifado Hospitalar | Unimed Litoral</title>
-<link rel="stylesheet" href="assets/css/app.css?v=20261202-code-field">
-<link rel="stylesheet" href="assets/css/print.css">
-<script defer src="src/ui/errors.js"></script>
-<script defer src="src/data/storage.js"></script>
-<script defer src="src/ui/common.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css?v=20261204-83">
+<link rel="stylesheet" href="assets/css/motion.css?v=20261202-80">
+<link rel="stylesheet" href="assets/css/shell.css?v=20261204-89">
+<link rel="stylesheet" href="assets/css/components.css?v=20261204-91">
+<link rel="stylesheet" href="assets/css/modules.css?v=20261204-98">
+<link rel="stylesheet" href="assets/css/print.css?v=20261204-91">
+<script defer src="src/ui/errors.js?v=20261202-40"></script>
+<script defer src="src/core/crypto.js?v=20261202-40"></script>
+<script defer src="src/core/validation.js?v=20261204-89"></script>
+<script defer src="src/data/persistence.js?v=20261202-40"></script>
+<script defer src="src/data/storage.js?v=20261204-89"></script>
+<script defer src="src/core/security.js?v=20261202-40"></script>
+<script defer src="src/data/drafts.js?v=20261202-40"></script>
+<script defer src="src/core/almoxCore.js?v=20261202-54"></script>
+<script defer src="src/ui/icons.js?v=20261202-72"></script>
+<script defer src="src/ui/cursorEngine.js?v=20261202-72"></script>
+<script defer src="src/ui/common.js?v=20261204-89"></script>
+<script defer src="src/ui/components.js?v=20261204-87"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
-<script defer src="src/data/receipts.js"></script>
-<script defer src="src/features/reports.js"></script>
-<script defer src="src/features/operators.js"></script>
-<script defer src="src/features/withdrawals.js?v=20261202-code-field"></script>
-<script defer src="src/features/loans.js"></script>
-<script defer src="src/ui/vouchers.js"></script>
-<script defer src="src/data/backup.js"></script>
-<script defer src="src/features/stock.js"></script>
-<script defer src="src/features/handover.js"></script>
-<script defer src="src/app.js"></script>
+<script defer src="src/data/receipts.js?v=20261202-60"></script>
+<script defer src="src/features/reports.js?v=20261204-98"></script>
+<script defer src="src/ui/loginGate.js?v=20261202-52"></script>
+<script defer src="src/features/operators.js?v=20261204-88"></script>
+<script defer src="src/features/stock.js?v=20261204-98"></script>
+<script defer src="src/features/withdrawals.js?v=20261204-96"></script>
+<script defer src="src/features/loans.js?v=20261204-95"></script>
+<script defer src="src/features/overview.js?v=20261204-89"></script>
+<script defer src="src/ui/vouchers.js?v=20261204-92"></script>
+<script defer src="src/data/backup.js?v=20261202-60"></script>
+<script defer src="src/features/handover.js?v=20261202-56"></script>
+<script defer src="src/ui/commandPalette.js?v=20261204-95"></script>
+<script defer src="src/app.js?v=20261204-95"></script>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <div class="brand">
-      <button type="button" id="navigationToggle" class="navigation-toggle no-print" aria-controls="navigationDrawer" aria-expanded="false" aria-haspopup="dialog">
-        <span class="menu-icon" aria-hidden="true"></span>
-        Menu
-      </button>
-      <img class="brand-logo" src="assets/img/logo-almoxarifado.jpg" alt="Logotipo Almoxarifado Admin" width="72" height="72">
-      <h1>Almoxarifado Hospitalar</h1>
-    </div>
+<div class="ambient-layer no-print" aria-hidden="true">
+  <div class="ambient-glow ambient-glow-a"></div>
+  <div class="ambient-glow ambient-glow-b"></div>
+  <div class="ambient-glow ambient-glow-c"></div>
+</div>
+<div class="cursor-ambient-spotlight no-print" aria-hidden="true"></div>
 
-    <div class="operator-box no-print">
-      <div>
-        <label for="activeOperator">Operador ativo</label>
-        <select id="activeOperator"></select>
-      </div>
-      <span id="operatorRoleBadge" class="operator-role">Sem operador</span>
-      <span id="operatorStatus" class="operator-status" role="status" hidden></span>
-      <button type="button" class="secondary sm" id="switchPinBtn" title="Trocar operador ou validar PIN">Trocar / PIN</button>
-      <div class="operator-meta">
-        <div id="clockDisplay"></div>
-        <div>Atalho: <b>Enter</b> adiciona item</div>
-      </div>
-    </div>
+<div id="sidebarBackdrop" class="sidebar-backdrop no-print" aria-hidden="true"></div>
+
+<!-- TELA DE LOGIN INSTITUCIONAL MINIMALISTA (PRE-ACESSO À PLATAFORMA) -->
+<section id="loginGate" class="login-gate no-print" aria-label="Autenticação do operador">
+  <div class="login-backdrop-art" aria-hidden="true">
+    <div class="login-glow login-glow-a"></div>
+    <div class="login-glow login-glow-b"></div>
+    <div class="login-dots"></div>
+    <svg class="login-waves login-waves-back" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path d="M-80 610 C 240 520, 520 715, 880 595 C 1180 500, 1340 420, 1520 460" />
+      <path d="M-80 650 C 260 555, 540 750, 900 630 C 1200 535, 1350 455, 1520 495" />
+      <path d="M-80 690 C 280 590, 560 785, 920 665 C 1220 570, 1360 490, 1520 530" />
+      <path d="M-80 730 C 300 625, 580 820, 940 700 C 1240 605, 1370 525, 1520 565" />
+    </svg>
+    <svg class="login-waves login-waves-front" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path d="M-100 510 C 210 605, 480 455, 820 565 C 1120 660, 1320 530, 1540 580" />
+      <path d="M-100 555 C 225 650, 495 500, 835 610 C 1135 705, 1335 575, 1540 625" />
+      <path d="M-100 600 C 240 695, 510 545, 850 655 C 1150 750, 1350 620, 1540 670" />
+    </svg>
   </div>
-</header>
 
-<dialog id="navigationDrawer" class="navigation-drawer no-print" aria-labelledby="navigationTitle">
-  <div class="drawer-heading">
-    <h2 id="navigationTitle">Navegação</h2>
-    <button type="button" id="navigationClose" class="quiet sm" autofocus>Fechar</button>
-  </div>
-  <nav class="tabs" aria-label="Seções do almoxarifado">
-    <button type="button" class="tab active" data-tab="new" aria-controls="new" aria-pressed="true" id="tabNewBtn"><span>Nova retirada</span></button>
-    <button type="button" class="tab" data-tab="loans" aria-controls="loans" aria-pressed="false" id="tabLoansBtn"><span>Empréstimos</span></button>
-    <button type="button" class="tab" data-tab="history" aria-controls="history" aria-pressed="false" id="tabHistoryBtn"><span>Histórico</span> <span id="pendingBadge" class="tag pending" hidden>0 pendentes</span></button>
-    <button type="button" class="tab" data-tab="reports" aria-controls="reports" aria-pressed="false" id="tabReportsBtn"><span>Relatórios e Plantão</span></button>
-    <button type="button" class="tab" data-tab="users" aria-controls="users" aria-pressed="false" id="tabUsersBtn"><span>Usuários e Auditoria</span></button>
-    <button type="button" class="tab" data-tab="stock" aria-controls="stock" aria-pressed="false" id="tabStockBtn"><span>Cadastro de itens</span></button>
-    <button type="button" class="tab" data-tab="handover" aria-controls="handover" aria-pressed="false" id="tabHandoverBtn"><span>Passagem de Plantão</span> <span id="handoverOpenBadge" class="tag pending" hidden>0 abertas</span></button>
-  </nav>
-</dialog>
-
-<main>
-  <!-- ABA 1: NOVA RETIRADA / EDIÇÃO -->
-  <section id="new" class="panel">
-    <div id="editBanner" class="edit-banner hidden">
-      <span id="editBannerText">Editando protocolo SAI-000000</span>
-      <button type="button" class="secondary sm" id="cancelEditBtn">Cancelar edição</button>
+  <div class="login-card" id="loginCard">
+    <div class="login-brand-header">
+      <div class="login-logo-crest">
+        <img class="login-brand-logo" src="assets/img/logo-almoxarifado.jpg" alt="Almox Hospitalar" width="44" height="44">
+      </div>
+      <h1>Almox Hospitalar</h1>
+      <div class="login-org">Unimed Litoral</div>
     </div>
 
-    <h2 id="formTitle">Registrar retirada avulsa</h2>
-    <h3>Dados da retirada</h3>
-    <div class="grid">
-      <div>
-        <label for="requester">Nome de quem solicitou * <span class="muted" style="font-weight:400">(autocompleta)</span></label>
-        <input id="requester" list="peopleCatalog" autocomplete="off" placeholder="Ex: Enf. Carla Mendes">
-      </div>
-      <div>
-        <label for="receiver">
-          <span>Nome de quem recebeu *</span>
-          <button type="button" class="link-btn" id="sameAsRequester">Mesmo que solicitante</button>
-        </label>
-        <input id="receiver" list="peopleCatalog" autocomplete="off" placeholder="Nome de quem retirou no balcão">
-        <datalist id="peopleCatalog"></datalist>
-      </div>
-      <div>
-        <label for="sector">Setor de destino *</label>
-        <select id="sector">
-          <option value="">Selecione o setor...</option>
-          <option value="Atendimento">Atendimento</option>
-          <option value="CME">CME</option>
-          <option value="Farmácia">Farmácia</option>
-          <option value="Farmácia Setor">Farmácia Setor</option>
-          <option value="Farmácia Oncológico">Farmácia Oncológico</option>
-          <option value="Hospitalidade">Hospitalidade</option>
-          <option value="Unidade de Internação">Unidade de Internação</option>
-          <option value="Centro Cirúrgico">Centro Cirúrgico</option>
-          <option value="Endoscopia">Endoscopia</option>
-          <option value="CTI">CTI</option>
-          <option value="Nutrição">Nutrição</option>
-          <option value="Almoxarifado">Almoxarifado</option>
-          <option value="Imagem">Imagem</option>
-          <option value="Radiologia">Radiologia</option>
-          <option value="Mamografia">Mamografia</option>
-          <option value="Tomografia">Tomografia</option>
-          <option value="Pronto Atendimento">Pronto Atendimento</option>
-          <option value="Laboratório">Laboratório</option>
-          <option value="Ortopedia">Ortopedia</option>
-          <option value="Outros">Outros</option>
-        </select>
-      </div>
-      <div>
-        <label for="storekeeper">
-          <span>Almoxarife responsável pela entrega *</span>
-          <span class="muted" style="font-weight:400">(sincroniza com operador)</span>
-        </label>
-        <input id="storekeeper" autocomplete="off" placeholder="Nome do almoxarife">
-      </div>
-      <div class="full">
-        <label for="reason">Motivo da saída fora de pedido</label>
-        <select id="reason">
-          <option>Urgência / Emergência assistencial</option>
-          <option>Falta de pedido sistêmico</option>
-          <option>Reposição emergencial de estoque</option>
-          <option>Falha / Indisponibilidade do sistema</option>
-          <option>Necessidade pontual do setor</option>
-          <option>Outro</option>
-        </select>
-      </div>
+    <div class="login-divider" aria-hidden="true"></div>
+
+    <div id="loginIdbRecoveryBox" class="login-recovery-box" hidden>
+      <span>Base local disponível para recuperação.</span>
+      <button type="button" class="secondary sm" id="loginIdbRecoverBtn">Recuperar</button>
     </div>
 
-    <h3>Materiais / medicamentos</h3>
-    <div class="item-entry" id="entryBox">
-      <div class="product">
-        <div class="product-code-field">
-          <label for="productCode">Código do produto <span class="muted" style="font-weight:400">(opcional)</span></label>
-          <input id="productCode" autocomplete="off" placeholder="Digite ou leia o código de barras" inputmode="text" aria-describedby="productCodeHelp productCodeStatus">
-          <small id="productCodeHelp" class="muted">Informe o código para localizar o item cadastrado automaticamente.</small>
-          <small id="productCodeStatus" class="product-code-status" role="status" aria-live="polite"></small>
+    <form id="loginForm" novalidate>
+      <div class="login-field">
+        <label for="loginOperatorSelect">Operador</label>
+        <select id="loginOperatorSelect" autocomplete="username"></select>
+      </div>
+
+      <p id="loginSetupHint" class="login-setup-hint" hidden></p>
+
+      <div class="login-field">
+        <label for="loginPinInput" id="loginPinLabel">PIN de acesso</label>
+        <div class="login-pin-wrap">
+          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" class="pin-input" placeholder="••••">
+          <button type="button" class="login-eye-btn" id="loginTogglePinBtn" aria-label="Mostrar PIN" aria-pressed="false" title="Mostrar ou ocultar PIN">
+            <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-6.2 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.2 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
         </div>
-        <label for="product">Descrição do produto *</label>
-        <input id="product" list="productCatalog" autocomplete="off" placeholder="Digite o nome do material ou medicamento...">
-        <datalist id="productCatalog"></datalist>
       </div>
-      <div>
-        <label for="quantity">Qtd. *</label>
-        <input id="quantity" type="number" min="0.01" step="any" value="1">
-      </div>
-      <div>
-        <label for="unit">Unidade</label>
-        <select id="unit">
-          <option>Unidade</option>
-          <option>Pacote</option>
-          <option>Caixa</option>
-          <option>Frasco</option>
-          <option>Ampola</option>
-          <option>Comprimido</option>
-          <option>Rolo</option>
-          <option>Kit</option>
-          <option>Par</option>
-          <option>Litro</option>
-          <option>Outro</option>
-        </select>
-      </div>
-      <div>
-        <label for="batch">Lote <span class="muted" style="font-weight:400">(opc.)</span></label>
-        <input id="batch" autocomplete="off" placeholder="Ex: L2409A">
-      </div>
-      <div>
-        <label for="expiry">Validade <span class="muted" style="font-weight:400">(opc.)</span></label>
-        <input id="expiry" type="month">
-      </div>
-      <button type="button" class="primary" id="addItem">+ Adicionar</button>
-    </div>
-    <div id="expiryHint" class="expiry-hint"></div>
 
-    <div id="itemList" aria-live="polite" style="margin-top:10px">
-      <p class="muted">Nenhum produto adicionado à ficha.</p>
-    </div>
+      <div class="login-field" id="loginPinConfirmWrap" hidden>
+        <label for="loginPinConfirmInput">Confirmar PIN</label>
+        <input id="loginPinConfirmInput" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" class="pin-input" placeholder="••••">
+      </div>
 
-    <h3>Observações e conclusão</h3>
-    <div class="grid">
-      <div class="full">
-        <label for="notes">Observações / Nº de requisição futura (opcional)</label>
-        <textarea id="notes" placeholder="Ex: Solicitado via telefone pelo plantão noturno; aguarda geração de pedido no sistema."></textarea>
-      </div>
-    </div>
+      <div id="loginError" class="status-msg login-error" role="alert" aria-live="assertive"></div>
 
-    <div class="actions form-actions no-print">
-      <button type="button" class="primary" id="save">Finalizar retirada e gerar protocolo</button>
-      <div class="print-actions">
-        <button type="button" class="secondary" id="saveAndPrint">Finalizar e imprimir comprovante</button>
-        <label class="check-inline" title="Imprime Via do Almoxarifado e Via do Setor na mesma folha A4">
-          <input type="checkbox" id="twoCopiesCheck" checked> Imprimir em 2 vias (A4)
-        </label>
-      </div>
-      <button type="button" class="quiet" id="clearFormBtn">Limpar formulário</button>
-    </div>
-    <div id="formMessage" class="status-msg" role="status"></div>
-  </section>
-
-  <!-- MÓDULO ÚNICO DE EMPRÉSTIMOS -->
-  <section id="loans" class="panel hidden">
-    <h2>Empréstimos</h2>
-    <p class="muted loan-intro">Registre cada saída e cada entrada como uma movimentação concluída. Consulte os lançamentos no histórico abaixo.</p>
-    <div class="loan-workspace-nav no-print" role="group" aria-label="Ações de empréstimo">
-      <button type="button" class="loan-view-button active" data-loan-view="loan_out" aria-pressed="true">Registrar saída</button>
-      <button type="button" class="loan-view-button" data-loan-view="loan_in" aria-pressed="false">Registrar entrada</button>
-      <button type="button" class="loan-view-button" data-loan-view="loan_history" aria-pressed="false">Histórico</button>
-    </div>
-  <div id="loan_out" class="loan-view">
-    <div id="loanEditBanner" class="edit-banner hidden">
-      <span id="loanEditBannerText">Editando saída de empréstimo EMP-000000</span>
-      <button type="button" class="secondary sm" id="cancelLoanEditBtn">Cancelar edição</button>
-    </div>
-
-    <h3 id="loanFormTitle">Saída de empréstimo (material / medicamento)</h3>
-    <h3>Dados do empréstimo</h3>
-
-    <div class="grid">
-      <div>
-        <label for="loanRequester">Nome de quem solicitou * <span class="muted" style="font-weight:400">(autocompleta)</span></label>
-        <input id="loanRequester" list="peopleCatalog" autocomplete="off" placeholder="Ex: Enf. Carla Mendes">
-      </div>
-      <div>
-        <label for="loanReceiver">
-          <span>Nome de quem recebeu *</span>
-          <button type="button" class="link-btn" id="loanSameAsRequester">Mesmo que solicitante</button>
-        </label>
-        <input id="loanReceiver" list="peopleCatalog" autocomplete="off" placeholder="Nome de quem retirou no balcão">
-      </div>
-      <div>
-        <label for="loanSector">Empresa solicitante * <span class="muted" style="font-weight:400">(autocompleta)</span></label>
-        <input id="loanSector" list="companyCatalog" autocomplete="off" placeholder="Ex: Hospital / Unidade / Empresa solicitante">
-        <datalist id="companyCatalog"></datalist>
-      </div>
-      <div>
-        <label for="loanStorekeeper">
-          <span>Almoxarife responsável pela entrega *</span>
-          <span class="muted" style="font-weight:400">(sincroniza com operador)</span>
-        </label>
-        <input id="loanStorekeeper" autocomplete="off" placeholder="Nome do almoxarife">
-      </div>
-      <div>
-        <label for="loanExpectedReturn">Previsão de devolução (opcional)</label>
-        <input id="loanExpectedReturn" type="date">
-      </div>
-      <div>
-        <label for="loanReason">Motivo / Condição da saída de empréstimo</label>
-        <select id="loanReason">
-          <option>Empréstimo temporário entre empresas / unidades</option>
-          <option>Cobertura de falta momentânea no setor</option>
-          <option>Uso em procedimento / necessidade assistencial</option>
-          <option>Aguardando reposição / retorno de lote</option>
-          <option>Outro</option>
-        </select>
-      </div>
-    </div>
-
-    <h3>Itens da saída de empréstimo</h3>
-    <div class="item-entry" id="loanEntryBox">
-      <div class="product">
-        <label for="loanProduct">Descrição do item * <span class="muted" style="font-weight:400">(autocompleta histórico)</span></label>
-        <input id="loanProduct" list="productCatalog" autocomplete="off" placeholder="Digite o nome do material ou medicamento...">
-      </div>
-      <div>
-        <label for="loanQuantity">Qtd. *</label>
-        <input id="loanQuantity" type="number" min="0.01" step="any" value="1">
-      </div>
-      <div>
-        <label for="loanUnit">Unidade</label>
-        <select id="loanUnit">
-          <option>Unidade</option>
-          <option>Pacote</option>
-          <option>Caixa</option>
-          <option>Frasco</option>
-          <option>Ampola</option>
-          <option>Comprimido</option>
-          <option>Rolo</option>
-          <option>Kit</option>
-          <option>Par</option>
-          <option>Litro</option>
-          <option>Outro</option>
-        </select>
-      </div>
-      <div>
-        <label for="loanBatch">Lote / Patrimônio</label>
-        <input id="loanBatch" autocomplete="off" placeholder="Ex: PAT-102 ou L2409A">
-      </div>
-      <div>
-        <label for="loanExpiry">Validade <span class="muted" style="font-weight:400">(opc.)</span></label>
-        <input id="loanExpiry" type="month">
-      </div>
-      <button type="button" class="primary" id="loanAddItem">+ Adicionar</button>
-    </div>
-
-    <div id="loanItemList" aria-live="polite" style="margin-top:10px">
-      <p class="muted">Nenhum item adicionado à saída de empréstimo.</p>
-    </div>
-
-    <h3>Observações e conclusão</h3>
-    <div class="grid">
-      <div class="full">
-        <label for="loanNotes">Observações da saída de empréstimo (opcional)</label>
-        <textarea id="loanNotes" placeholder="Ex: Combinado retorno até o final do plantão; conferir integridade na devolução."></textarea>
-      </div>
-    </div>
-
-    <div class="actions form-actions no-print">
-      <button type="button" class="primary" id="saveLoan">Registrar saída de empréstimo</button>
-      <div class="print-actions">
-        <button type="button" class="secondary" id="saveLoanAndPrint">Registrar e imprimir comprovante</button>
-        <label class="check-inline" title="Imprime Via do Almoxarifado e Via do Setor na mesma folha A4">
-          <input type="checkbox" id="loanTwoCopiesCheck" checked> Imprimir em 2 vias (A4)
-        </label>
-      </div>
-      <button type="button" class="quiet" id="clearLoan">Limpar formulário</button>
-    </div>
-    <div id="loanMessage" class="status-msg" role="status"></div>
-
-    <div class="loan-form-footnote muted">Ao salvar, a saída recebe um protocolo EMP e é registrada imediatamente no histórico. Nenhuma saída é criada como tarefa pendente.</div>
-
-  </div>
-
-
-
-  <!-- Formulário de entrada -->
-  <div id="loan_in" class="loan-view hidden">
-    <h3>Entrada de empréstimo (devolução / recebimento)</h3>
-    <h3>Registrar nova entrada de empréstimo</h3>
-    <div class="grid">
-      <div>
-        <label for="loanInOrigin">Origem / Setor / Unidade *</label>
-        <input id="loanInOrigin" list="peopleCatalog" autocomplete="off" placeholder="Ex: Centro Cirúrgico / Unidade Parceira">
-      </div>
-      <div>
-        <label for="loanInReceiver">Quem recebeu no almoxarifado *</label>
-        <input id="loanInReceiver" autocomplete="off" placeholder="Nome do responsável pelo recebimento">
-      </div>
-      <div>
-        <label for="loanInSector">Empresa vinculada * <span class="muted" style="font-weight:400">(autocompleta)</span></label>
-        <input id="loanInSector" list="companyCatalog" autocomplete="off" placeholder="Ex: Hospital / Unidade / Empresa vinculada">
-      </div>
-      <div>
-        <label for="loanInRefProtocol">Protocolo de referência (opcional)</label>
-        <input id="loanInRefProtocol" autocomplete="off" placeholder="Ex: EMP-000001 ou NF/Guia">
-      </div>
-    </div>
-
-    <div id="loanReferenceSummary" class="reference-summary" role="status" hidden></div>
-
-    <h3>Itens recebidos</h3>
-    <div class="item-entry" id="loanInEntryBox">
-      <div class="product">
-        <label for="loanInProduct">Descrição do material / medicamento recebido ou devolvido *</label>
-        <input id="loanInProduct" list="productCatalog" autocomplete="off" placeholder="Nome do material ou medicamento...">
-      </div>
-      <div>
-        <label for="loanInQuantity">Qtd. *</label>
-        <input id="loanInQuantity" type="number" min="0.01" step="any" value="1">
-      </div>
-      <div>
-        <label for="loanInUnit">Unidade</label>
-        <select id="loanInUnit">
-          <option>Unidade</option>
-          <option>Pacote</option>
-          <option>Caixa</option>
-          <option>Frasco</option>
-          <option>Ampola</option>
-          <option>Comprimido</option>
-          <option>Rolo</option>
-          <option>Kit</option>
-          <option>Par</option>
-          <option>Litro</option>
-          <option>Outro</option>
-        </select>
-      </div>
-      <div>
-        <label for="loanInBatch">Lote / Patrimônio</label>
-        <input id="loanInBatch" autocomplete="off" placeholder="Ex: PAT-102">
-      </div>
-      <div>
-        <label for="loanInCondition">Condição</label>
-        <select id="loanInCondition">
-          <option>Íntegro / Conforme</option>
-          <option>Com avaria / Ressalva</option>
-          <option>Uso parcial / Consumido</option>
-        </select>
-      </div>
-      <button type="button" class="primary" id="loanInAddItem">+ Adicionar</button>
-    </div>
-
-    <div id="loanInItemList" aria-live="polite" style="margin-top:10px">
-      <p class="muted">Nenhum item adicionado à entrada de empréstimo.</p>
-    </div>
-
-    <h3>Observações e conclusão</h3>
-    <div class="grid">
-      <div class="full">
-        <label for="loanInNotes">Observações da entrada de empréstimo (opcional)</label>
-        <textarea id="loanInNotes" placeholder="Ex: Conferido na devolução/recebimento."></textarea>
-      </div>
-    </div>
-
-    <div class="actions form-actions no-print">
-      <button type="button" class="primary" id="saveLoanInBtn">Registrar entrada de empréstimo</button>
-      <button type="button" class="quiet" id="clearLoanInBtn">Limpar entrada</button>
-    </div>
-    <div id="loanInMessage" class="status-msg" role="status"></div>
-
-    <div class="loan-form-footnote muted">Ao salvar, a entrada recebe um protocolo ENT e é registrada imediatamente no histórico.</div>
-  </div>
-
-  <div id="loan_history" class="loan-view hidden">
-    <div class="section-title">
-      <div>
-        <h3>Histórico de movimentações</h3>
-        <p class="muted">Cada saída e entrada aparece uma única vez, com seu protocolo próprio.</p>
-      </div>
-    </div>
-    <div class="grid filter-bar loan-history-filters">
-      <div>
-        <label for="loanUnifiedSearch">Pesquisar movimentação</label>
-        <input id="loanUnifiedSearch" autocomplete="off" placeholder="Protocolo, empresa, pessoa, item ou lote...">
-      </div>
-      <div>
-        <label for="loanUnifiedType">Tipo de movimentação</label>
-        <select id="loanUnifiedType">
-          <option value="all">Todas</option>
-          <option value="out">Somente saídas</option>
-          <option value="in">Somente entradas</option>
-        </select>
-      </div>
-    </div>
-    <div id="loanUnifiedRecords"></div>
-  </div>
-  </section>
-
-
-
-  <!-- ABA 4: HISTÓRICO -->
-  <section id="history" class="panel hidden">
-    <h2>
-      <span>Histórico de retiradas</span>
-      <label class="check-inline no-print" style="font-weight:600">
-        <input type="checkbox" id="historyTwoCopies" checked> Imprimir comprovantes em 2 vias
-      </label>
-    </h2>
-    <div class="filter-bar history-filters no-print">
-      <div>
-        <label for="search">Pesquisar</label>
-        <input id="search" placeholder="Protocolo, nome, produto, lote ou Req. ERP...">
-      </div>
-      <div>
-        <label for="filterSector">Filtrar por setor</label>
-        <select id="filterSector">
-          <option value="">Todos os setores</option>
-          <option value="Atendimento">Atendimento</option>
-          <option value="CME">CME</option>
-          <option value="Farmácia">Farmácia</option>
-          <option value="Farmácia Setor">Farmácia Setor</option>
-          <option value="Farmácia Oncológico">Farmácia Oncológico</option>
-          <option value="Hospitalidade">Hospitalidade</option>
-          <option value="Unidade de Internação">Unidade de Internação</option>
-          <option value="Centro Cirúrgico">Centro Cirúrgico</option>
-          <option value="Endoscopia">Endoscopia</option>
-          <option value="CTI">CTI</option>
-          <option value="Nutrição">Nutrição</option>
-          <option value="Almoxarifado">Almoxarifado</option>
-          <option value="Imagem">Imagem</option>
-          <option value="Radiologia">Radiologia</option>
-          <option value="Mamografia">Mamografia</option>
-          <option value="Tomografia">Tomografia</option>
-          <option value="Pronto Atendimento">Pronto Atendimento</option>
-          <option value="Laboratório">Laboratório</option>
-          <option value="Ortopedia">Ortopedia</option>
-          <option value="Outros">Outros</option>
-        </select>
-      </div>
-      <div>
-        <label for="filterStatus">Situação no sistema</label>
-        <select id="filterStatus">
-          <option value="">Todas</option>
-          <option value="pending">Pendente lançamento</option>
-          <option value="done">Lançado no sistema</option>
-        </select>
-      </div>
-    </div>
-    <div id="historyRecords"></div>
-  </section>
-
-  <!-- ABA 5: RELATÓRIOS E PLANTÃO -->
-  <section id="reports" class="panel hidden">
-    <h2>Relatórios e Passagem de Plantão</h2>
-    <div class="stats">
-      <div class="stat">
-        <span>Total de retiradas</span>
-        <strong id="statTotal">0</strong>
-      </div>
-      <button type="button" class="stat" data-action="show-pending-withdrawals">
-        <span>Pendentes no sistema</span>
-        <strong id="statPending">0</strong>
+      <button type="submit" class="primary login-submit-btn" id="loginSubmitBtn">
+        <span class="login-btn-spinner" aria-hidden="true"></span>
+        <span class="login-btn-label">Entrar</span>
+        <svg class="login-btn-arrow" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
-      <button type="button" class="stat" data-action="show-loans-history">
-        <span>Movimentações de empréstimo</span>
-        <strong id="statLoansOpen">0</strong>
+    </form>
+  </div>
+</section>
+
+<div class="app-shell is-locked">
+  <aside id="appSidebar" class="app-sidebar no-print" aria-label="Navegação principal">
+    <div class="sidebar-top">
+      <div class="sidebar-brand">
+        <img class="brand-logo" src="assets/img/logo-almoxarifado.jpg" alt="Almoxarifado Hospitalar" width="34" height="34">
+        <div class="brand-titles">
+          <span class="brand-title">Almoxarifado</span>
+          <span class="brand-sub">Unimed Litoral</span>
+        </div>
+      </div>
+      <button type="button" id="sidebarCollapseBtn" class="sidebar-collapse-btn" title="Recolher ou expandir menu lateral" aria-label="Recolher ou expandir menu lateral" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
       </button>
-      <div class="stat">
-        <span>Itens movimentados</span>
-        <strong id="statItems">0</strong>
-      </div>
+      <button type="button" id="navigationClose" class="drawer-close-btn">Fechar</button>
     </div>
 
-    <div class="report-cols">
-      <div>
-        <h3>Retiradas por setor</h3>
-        <div id="sectorBars"></div>
+    <div class="sidebar-body">
+      <div class="sidebar-nav-wrap">
+        <button type="button" id="commandPaletteTriggerBtn" class="sidebar-search-btn no-print" data-tooltip="Pesquisa global (Ctrl+K)" title="Pesquisar material, protocolo ou ação (Ctrl+K)">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="sidebar-search-label">Buscar…</span>
+          <kbd class="sidebar-kbd">Ctrl+K</kbd>
+        </button>
+        <nav class="tabs" id="sidebarNav" aria-label="Seções do almoxarifado">
+        <span id="sidebarNavIndicator" class="sidebar-nav-indicator" aria-hidden="true"></span>
+        <div class="sidebar-group">
+          <span class="sidebar-group-label">Principal</span>
+          <button type="button" class="tab active" data-tab="overview" data-title="Visão Geral" data-tooltip="Visão Geral" aria-controls="overview" aria-pressed="true" id="tabOverviewBtn">
+            <span class="tab-label">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              <span>Visão Geral</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="sidebar-group">
+          <span class="sidebar-group-label">Movimentação</span>
+          <button type="button" class="tab" data-tab="new" data-title="Nova retirada" data-tooltip="Nova retirada" aria-controls="new" aria-pressed="false" id="tabNewBtn">
+            <span class="tab-label">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Nova retirada</span>
+            </span>
+          </button>
+
+          <button type="button" class="tab" data-tab="loan_out" data-tab-alias="loan_in" data-title="Empréstimos" data-tooltip="Empréstimos" aria-controls="loan_out" aria-pressed="false" id="tabLoansBtn">
+            <span class="tab-label">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span>Empréstimos</span>
+            </span>
+            <span id="openLoansBadge" class="tag loan-open" hidden>0 abertos</span>
+          </button>
+
+          <button type="button" class="tab" data-tab="history" data-title="Histórico" data-tooltip="Histórico" aria-controls="history" aria-pressed="false" id="tabHistoryBtn">
+            <span class="tab-label">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              <span>Histórico</span>
+            </span>
+            <span id="pendingBadge" class="tag pending" hidden>0 pendentes</span>
+          </button>
+        </div>
+
+        <div class="sidebar-group">
+          <span class="sidebar-group-label">Controle</span>
+          <button type="button" class="tab" data-tab="stock" data-title="Estoque" data-tooltip="Estoque" aria-controls="stock" aria-pressed="false" id="tabStockBtn">
+            <span class="tab-label">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              <span>Estoque</span>
+            </span>
+            <span id="lowStockBadge" class="tag pending" hidden>0 baixo</span>
+          </button>
+
+          <button type="button" class="tab" data-tab="reports" data-title="Relatórios" data-tooltip="Relatórios" aria-controls="reports" aria-pressed="false" id="tabReportsBtn">
+            <span class="tab-label">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Relatórios</span>
+            </span>
+          </button>
+
+          <button type="button" class="tab" data-tab="handover" data-title="Passagem de Plantão" data-tooltip="Passagem de Plantão" aria-controls="handover" aria-pressed="false" id="tabHandoverBtn">
+            <span class="tab-label">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+              <span>Passagem de Plantão</span>
+            </span>
+            <span id="handoverOpenBadge" class="tag pending" hidden>0 pendentes</span>
+          </button>
+        </div>
+      </nav>
       </div>
-      <div>
-        <h3>Resumo para passagem de plantão</h3>
-        <div id="shiftSummary" class="record"></div>
+
+      <div class="sidebar-foot" id="sidebarFoot">
+        <div class="sidebar-sync-row">
+          <div id="sidebarSyncBadge" class="sidebar-sync-pill" data-sync-state="warn" title="Estado de sincronização local e pasta bkps">
+            <span class="sidebar-sync-dot" aria-hidden="true"></span>
+            <span id="sidebarSyncLabel">Local (offline)</span>
+          </div>
+          <div class="sidebar-quick-tools">
+            <button type="button" id="themeToggleBtn" class="sidebar-tool-btn" aria-pressed="false" title="Ativar modo Plantão Noturno (escuro)" aria-label="Alternar tema escuro">
+              <svg class="theme-ico-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg class="theme-ico-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
+            <button type="button" id="sidebarLockBtn" class="sidebar-tool-btn" title="Bloquear tela agora (Ctrl+L)" aria-label="Bloquear tela agora">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="sidebarUserPopover" class="sidebar-user-popover" role="dialog" aria-label="Menu do operador" hidden>
+          <div class="sidebar-popover-head">
+            <span class="sidebar-popover-title">Sessão do operador</span>
+            <span id="operatorRoleBadge" class="operator-role">Almoxarife</span>
+          </div>
+          <select id="activeOperator" class="sidebar-op-select" aria-label="Operador ativo"></select>
+          <div class="sidebar-op-actions">
+            <button type="button" class="sidebar-foot-btn" id="switchPinBtn" title="Trocar operador ou validar PIN">Trocar / PIN</button>
+            <button type="button" class="sidebar-foot-btn is-logout" id="logoutBtn" title="Encerrar sessão e bloquear tela">Sair</button>
+          </div>
+          <button type="button" class="sidebar-foot-btn is-sync" id="headerBackupSyncBtn" title="Autorizar sincronização com bkps/almox_backup.json" hidden>Autorizar bkps</button>
+        </div>
+
+        <div class="sidebar-foot-bar">
+          <button type="button" class="sidebar-user-btn" id="sidebarUserTriggerBtn" aria-expanded="false" aria-controls="sidebarUserPopover" data-tooltip="Conta do operador">
+            <span id="sidebarOpAvatar" class="sidebar-op-avatar" aria-hidden="true">OP</span>
+            <span id="sidebarOperatorName" class="sidebar-user-name">Operador Padrão</span>
+          </button>
+          <button type="button" class="tab sidebar-gear-btn" data-tab="users" data-title="Usuários e Sistema" data-tooltip="Usuários e Sistema" aria-controls="users" aria-pressed="false" id="tabUsersBtn" aria-label="Usuários e Sistema">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
       </div>
     </div>
-  </section>
+  </aside>
 
-  <!-- ABA 6: USUÁRIOS E AUDITORIA -->
-  <section id="users" class="panel hidden">
-    <h2>Usuários e Auditoria</h2>
-    <h3>Cadastro de operador</h3>
+  <div class="app-column">
+    <button type="button" id="navigationToggle" class="navigation-toggle mobile-menu-trigger no-print" aria-controls="appSidebar" aria-expanded="false">
+      <span class="menu-icon" aria-hidden="true"></span>
+      Menu
+    </button>
+
+    <div class="workspace-frame">
+      <main>
+        <div id="globalErrorBanner" class="status-msg no-print" role="alert"></div>
+
+        <!-- TELA INICIAL: VISÃO GERAL (CLEAN BENTO HEALTHCARE SAAS) -->
+        <section id="overview" class="panel layout-dashboard">
+          <div class="overview-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+              <path d="M190 180 C 285 130, 380 182, 495 114 C 570 62, 620 84, 680 62" />
+            </svg>
+            <div class="hero-copy">
+              <div class="overview-hero-kicker">
+                <span id="ovCurrentDatePill" class="overview-hero-date"></span>
+              </div>
+              <h2 id="overviewGreeting" class="overview-hero-title">Olá, Operador</h2>
+            </div>
+            <div class="overview-quick-actions no-print">
+              <span id="ovHeroClock" class="hero-clock-plain" aria-label="Horário atual">--:--</span>
+              <button type="button" class="hero-btn-eye" id="ovVisibilityToggleBtn" aria-pressed="false" aria-label="Exibir detalhes dos cards" title="Exibir ou ocultar os detalhes dos cards">
+                <svg class="ov-eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                <svg class="ov-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="metric-grid kpi-grid" id="overviewKpis">
+            <button type="button" class="metric-card kpi-card surface-interactive spotlight-card is-interactive" data-action="ov-go-withdrawals" data-required-permission="ops:read">
+              <span class="kpi-main-row">
+                <span class="kpi-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 4.7a2 2 0 0 0 2 0L20.7 7"/></svg>
+                </span>
+                <span class="kpi-copy">
+                  <span class="metric-label">Retiradas</span>
+                  <strong class="metric-value" id="ovTotalWithdrawals">0</strong>
+                </span>
+              </span>
+              <span class="kpi-hover-meta">
+                <span class="kpi-sub" id="ovWithdrawalsSub">Sem registros</span>
+                <span class="kpi-cue">
+                  <span>7d</span>
+                  <svg class="kpi-nav-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="metric-card kpi-card surface-interactive spotlight-card is-interactive" id="ovPendingCard" data-action="show-pending-withdrawals" data-required-permission="ops:read" title="Pendências de requisição no ERP" aria-label="ERP — Pendências de requisição no ERP">
+              <span class="kpi-main-row">
+                <span class="kpi-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <span class="kpi-copy">
+                  <span class="metric-label">Pendência ERP</span>
+                  <strong class="metric-value" id="ovPendingErp">0</strong>
+                </span>
+              </span>
+              <span class="kpi-hover-meta">
+                <span class="kpi-sub" id="ovPendingSub">Em dia</span>
+                <span class="kpi-cue">
+                  <span>Abrir</span>
+                  <svg class="kpi-nav-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="metric-card kpi-card surface-interactive spotlight-card is-interactive" id="ovLoansCard" data-action="show-open-loans" data-required-permission="ops:read">
+              <span class="kpi-main-row">
+                <span class="kpi-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                </span>
+                <span class="kpi-copy">
+                  <span class="metric-label">Empréstimos</span>
+                  <strong class="metric-value" id="ovOpenLoans">0</strong>
+                </span>
+              </span>
+              <span class="kpi-hover-meta">
+                <span class="kpi-sub" id="ovLoansSub">Nenhum aberto</span>
+                <span class="kpi-cue">
+                  <span>Ver</span>
+                  <svg class="kpi-nav-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="metric-card kpi-card surface-interactive spotlight-card is-interactive" id="ovStockCard" data-action="ov-go-stock-alerts" data-required-permission="ops:read" title="Alertas de estoque mínimo e ruptura">
+              <span class="kpi-main-row">
+                <span class="kpi-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </span>
+                <span class="kpi-copy">
+                  <span class="metric-label">Alertas de estoque</span>
+                  <strong class="metric-value" id="ovStockAlerts">0</strong>
+                </span>
+              </span>
+              <span class="kpi-hover-meta">
+                <span class="kpi-sub" id="ovStockSub">Mínimos abastecidos</span>
+                <span class="kpi-cue">
+                  <span>Estoque</span>
+                  <svg class="kpi-nav-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <div class="bento-grid">
+            <div class="bento-col bento-col-main">
+              <article class="card-surface bento-card surface-base bento-mov" id="overviewChartCard">
+                <div class="bento-head bento-head--mov">
+                  <div class="bento-title-row">
+                    <span>Movimentações & Operações</span>
+                  </div>
+                  <div class="overview-subhead-tools">
+                    <div class="ov-segmented is-on-dark" id="ovChartPeriodGroup" role="group" aria-label="Janela do gráfico">
+                      <button type="button" class="ov-seg-btn is-active" data-period="7" aria-pressed="true">7d</button>
+                      <button type="button" class="ov-seg-btn" data-period="14" aria-pressed="false">14d</button>
+                      <button type="button" class="ov-seg-btn" data-period="30" aria-pressed="false">30d</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="bento-content">
+                  <div id="overviewTemporalChart" class="bento-body"></div>
+                </div>
+              </article>
+
+              <article class="card-surface bento-card surface-base bento-act tv-panel" id="overviewActivityCard" tabindex="0">
+                <h3 class="bento-head bento-head--act">
+                  <span>Atividade recente</span>
+                  <button type="button" class="overview-inline-link is-on-dark is-hover-reveal" data-quick-tab="history" data-required-permission="ops:read">
+                    <span>Histórico</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                </h3>
+                <div class="bento-content">
+                  <div id="ovActIdle" class="tv-idle-stage" aria-hidden="true"></div>
+                  <div class="tv-reveal-stage">
+                    <div id="overviewActivityTimeline" class="bento-body"></div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="bento-col bento-col-side">
+              <article class="card-surface bento-card surface-base bento-pend tv-panel" id="overviewPendencyCard" tabindex="0">
+                <h3 class="bento-head bento-head--pend">
+                  <span class="bento-title-row">
+                    <span>Pendências</span>
+                    <span id="ovAlertCountBadge" class="tag bento-head-pill">Em dia</span>
+                  </span>
+                  <div class="overview-subhead-tools is-hover-reveal">
+                    <div class="ov-segmented is-on-dark" id="ovPriorityFilterGroup" role="group" aria-label="Filtrar pendências">
+                      <button type="button" class="ov-seg-btn is-active" data-filter="all" aria-pressed="true">Todas</button>
+                      <button type="button" class="ov-seg-btn" data-filter="priority" aria-pressed="false">Alta+</button>
+                      <button type="button" class="ov-seg-btn" data-filter="erp" aria-pressed="false">ERP</button>
+                      <button type="button" class="ov-seg-btn" data-filter="validade" aria-pressed="false">Validade</button>
+                    </div>
+                  </div>
+                </h3>
+                <div class="bento-content">
+                  <div id="ovPendIdle" class="tv-idle-stage" aria-hidden="true"></div>
+                  <div class="tv-reveal-stage">
+                    <div id="overviewAttentionCenter" class="bento-body bento-pend-list"></div>
+                    <div id="ovPendencyFooter" class="bento-pend-foot" hidden></div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card-surface bento-card surface-elevated bento-sys tv-panel" id="overviewSystemHealthCard" aria-label="Plantão e Sistema" tabindex="0">
+                <h3 class="bento-head bento-head--sys">
+                  <span>Plantão & Sistema</span>
+                  <span id="ovSystemHealthBadge" class="system-status-dot" title="Status geral"></span>
+                </h3>
+                <div class="bento-content">
+                  <div id="ovSysIdle" class="tv-idle-stage" aria-hidden="true"></div>
+                  <div class="tv-reveal-stage">
+                    <div id="overviewIntegrityBox" class="sys-mini-grid"></div>
+                    <div class="sys-card-actions no-print">
+                      <button type="button" class="secondary sm overview-health-btn" id="ovManageSystemBtn" data-action="ov-go-backups" data-required-permission="backup:import">Gerenciar backups</button>
+                      <button type="button" class="primary sm overview-health-btn" data-quick-tab="handover" data-required-permission="handover:write">Registrar plantão</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 1: NOVA RETIRADA (4 ETAPAS PROGRESSIVAS · LAYOUT BENTO) -->
+        <section id="new" class="panel layout-ops hidden">
+          <div class="ops-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+            </svg>
+            <div class="hero-copy">
+              <div class="ops-hero-kicker">
+                <span class="ops-hero-badge">Movimentação Avulsa</span>
+                <span class="ops-hero-step-pill" id="withdrawalHeroStepPill">Etapa 1 de 4 · Atendimento</span>
+              </div>
+              <h2 id="formTitle" class="ops-hero-title">Registrar retirada avulsa</h2>
+            </div>
+            <div class="ops-hero-actions no-print">
+              <button type="button" class="hero-btn-ghost sm" id="clearFormBtn">Limpar rascunho</button>
+            </div>
+          </div>
+
+          <div id="withdrawalDraftBanner" class="draft-banner hidden no-print">
+            <span id="withdrawalDraftText">Rascunho recuperado.</span>
+            <div class="actions inline-actions">
+              <button type="button" class="secondary sm" data-action="restore-withdrawal-draft">Restaurar</button>
+              <button type="button" class="quiet sm" data-action="discard-withdrawal-draft">Descartar</button>
+            </div>
+          </div>
+
+          <div id="editBanner" class="edit-banner hidden">
+            <span id="editBannerText">Editando registro SAI-00</span>
+            <button type="button" class="secondary sm" id="cancelEditBtn">Cancelar edição</button>
+          </div>
+
+          <div class="ops-bento-grid">
+            <div class="bento-card wizard-shell ops-wizard-card spotlight-card" id="withdrawalWizardShell">
+              <div class="bento-head bento-head--mov">
+                <span id="withdrawalStageTitle">Dados do atendimento</span>
+                <div class="wizard-steps ops-wizard-steps no-print" role="tablist" aria-label="Etapas da retirada">
+                  <button type="button" class="wizard-step-btn is-active" data-step="1" aria-current="step">
+                    <span class="step-num">1</span>
+                    <span>Atendimento</span>
+                  </button>
+                  <button type="button" class="wizard-step-btn" data-step="2" aria-current="false">
+                    <span class="step-num">2</span>
+                    <span>Materiais</span>
+                  </button>
+                  <button type="button" class="wizard-step-btn" data-step="3" aria-current="false">
+                    <span class="step-num">3</span>
+                    <span>Conferência</span>
+                  </button>
+                  <button type="button" class="wizard-step-btn" data-step="4" aria-current="false">
+                    <span class="step-num">4</span>
+                    <span>Conclusão</span>
+                  </button>
+                </div>
+              </div>
+              <div class="ops-progress-track no-print" aria-hidden="true">
+                <div class="ops-progress-fill" id="withdrawalProgressFill" style="width:25%"></div>
+              </div>
+
+              <div class="ops-wizard-body">
+                <!-- Etapa 1: Dados do atendimento -->
+                <div class="wizard-stage" data-step="1">
+                  <div class="wizard-stage-body ops-step1-body">
+                    <div class="ops-step1-fields">
+                      <div class="grid ops-form-grid">
+                        <div class="ops-input-tile">
+                          <label for="requester">Solicitante *</label>
+                          <input id="requester" list="peopleCatalog" autocomplete="off" placeholder="Ex: Enf. Carla Mendes">
+                        </div>
+                        <div class="ops-input-tile">
+                          <label for="receiver">
+                            <span>Recebedor *</span>
+                            <button type="button" class="link-btn" id="sameAsRequester">Mesmo solicitante</button>
+                          </label>
+                          <input id="receiver" list="peopleCatalog" autocomplete="off" placeholder="Quem retirou no balcão">
+                          <datalist id="peopleCatalog"></datalist>
+                        </div>
+                        <div class="ops-input-tile">
+                          <label for="sector">Setor *</label>
+                          <select id="sector">
+                            <option value="">Selecione o setor...</option>
+                            <option value="Atendimento">Atendimento</option>
+                            <option value="CME">CME</option>
+                            <option value="Farmácia">Farmácia</option>
+                            <option value="Farmácia Setor">Farmácia Setor</option>
+                            <option value="Farmácia Oncológico">Farmácia Oncológico</option>
+                            <option value="Hospitalidade">Hospitalidade</option>
+                            <option value="Unidade de Internação">Unidade de Internação</option>
+                            <option value="Centro Cirúrgico">Centro Cirúrgico</option>
+                            <option value="Endoscopia">Endoscopia</option>
+                            <option value="CTI">CTI</option>
+                            <option value="Nutrição">Nutrição</option>
+                            <option value="Almoxarifado">Almoxarifado</option>
+                            <option value="Imagem">Imagem</option>
+                            <option value="Radiologia">Radiologia</option>
+                            <option value="Mamografia">Mamografia</option>
+                            <option value="Tomografia">Tomografia</option>
+                            <option value="Pronto Atendimento">Pronto Atendimento</option>
+                            <option value="Laboratório">Laboratório</option>
+                            <option value="Ortopedia">Ortopedia</option>
+                            <option value="Outros">Outros</option>
+                          </select>
+                        </div>
+                        <div class="ops-input-tile">
+                          <label for="storekeeper">Almoxarife *</label>
+                          <input id="storekeeper" autocomplete="off" placeholder="Responsável pela entrega">
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="ops-reason-section">
+                      <label for="reason">Motivo da retirada</label>
+                      <select id="reason" class="sr-only" tabindex="-1" aria-hidden="true">
+                        <option>Urgência / Emergência assistencial</option>
+                        <option>Falta de pedido sistêmico</option>
+                        <option>Reposição emergencial de estoque</option>
+                        <option>Falha / Indisponibilidade do sistema</option>
+                        <option>Necessidade pontual do setor</option>
+                        <option>Outro</option>
+                      </select>
+                      <div id="withdrawalReasonGrid" class="ops-reason-grid" role="radiogroup" aria-label="Motivo da retirada">
+                        <button type="button" class="ops-reason-card is-selected" data-reason-val="Urgência / Emergência assistencial" aria-pressed="true">
+                          <span class="ops-reason-dot" aria-hidden="true"></span>
+                          <span>Urgência assistencial</span>
+                        </button>
+                        <button type="button" class="ops-reason-card" data-reason-val="Falta de pedido sistêmico" aria-pressed="false">
+                          <span class="ops-reason-dot" aria-hidden="true"></span>
+                          <span>Falta de pedido ERP</span>
+                        </button>
+                        <button type="button" class="ops-reason-card" data-reason-val="Reposição emergencial de estoque" aria-pressed="false">
+                          <span class="ops-reason-dot" aria-hidden="true"></span>
+                          <span>Reposição emergencial</span>
+                        </button>
+                        <button type="button" class="ops-reason-card" data-reason-val="Falha / Indisponibilidade do sistema" aria-pressed="false">
+                          <span class="ops-reason-dot" aria-hidden="true"></span>
+                          <span>Falha de sistema</span>
+                        </button>
+                        <button type="button" class="ops-reason-card" data-reason-val="Necessidade pontual do setor" aria-pressed="false">
+                          <span class="ops-reason-dot" aria-hidden="true"></span>
+                          <span>Necessidade pontual</span>
+                        </button>
+                        <button type="button" class="ops-reason-card" data-reason-val="Outro" aria-pressed="false">
+                          <span class="ops-reason-dot" aria-hidden="true"></span>
+                          <span>Outro motivo</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ops-stage-footer actions form-actions no-print">
+                    <span class="ops-footer-hint">Campos com * são obrigatórios · Ctrl+Enter avança</span>
+                    <button type="button" class="primary ops-btn-wave" data-wizard-next="2">Continuar para materiais →</button>
+                  </div>
+                </div>
+
+                <!-- Etapa 2: Seleção dos materiais -->
+                <div class="wizard-stage hidden" data-step="2">
+                  <div class="wizard-stage-body ops-step2-body">
+                    <div class="ops-entry-panel" id="entryBox">
+                      <div class="ops-entry-primary">
+                        <div class="product">
+                          <label for="product">Material ou medicamento *</label>
+                          <input id="product" list="productCatalog" autocomplete="off" placeholder="Código # ou nome do material...">
+                          <datalist id="productCatalog"></datalist>
+                        </div>
+                        <div class="ops-qty-group">
+                          <label for="quantity">Quantidade *</label>
+                          <div class="ops-qty-stepper">
+                            <button type="button" class="ops-qty-btn" id="qtyMinusBtn" aria-label="Diminuir quantidade">−</button>
+                            <input id="quantity" type="number" min="0.01" step="any" value="1">
+                            <button type="button" class="ops-qty-btn" id="qtyPlusBtn" aria-label="Aumentar quantidade">+</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="ops-entry-secondary">
+                        <div>
+                          <label for="unit">Unidade</label>
+                          <select id="unit">
+                            <option>Unidade</option>
+                            <option>Pacote</option>
+                            <option>Caixa</option>
+                            <option>Frasco</option>
+                            <option>Ampola</option>
+                            <option>Comprimido</option>
+                            <option>Rolo</option>
+                            <option>Kit</option>
+                            <option>Par</option>
+                            <option>Litro</option>
+                            <option>Outro</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label for="batch">Lote</label>
+                          <input id="batch" autocomplete="off" placeholder="Ex: L2409A">
+                        </div>
+                        <div>
+                          <label for="expiry">Validade</label>
+                          <input id="expiry" type="month">
+                        </div>
+                      </div>
+
+                      <div class="ops-entry-footer">
+                        <span id="withdrawalEntryModeHint" class="ops-entry-mode-hint"></span>
+                        <div class="ops-entry-footer-btns">
+                          <button type="button" class="quiet sm" id="cancelItemEditBtn" hidden>Cancelar edição</button>
+                          <button type="button" class="primary ops-btn-wave ops-add-item-btn" id="addItem">+ Incluir na saída</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="withdrawalStockHint" class="muted" aria-live="polite"></div>
+                    <div id="withdrawalFefoHint" class="fefo-hint" hidden></div>
+                    <div id="expiryHint" class="expiry-hint"></div>
+
+                    <div class="ops-tray-section">
+                      <div class="ops-tray-divider">
+                        <span>Itens incluídos na saída</span>
+                        <span class="tag" id="withdrawalTrayCountPill">0 itens</span>
+                      </div>
+                      <div id="itemList" class="ops-tray-list" aria-live="polite"></div>
+                    </div>
+                  </div>
+
+                  <div class="ops-stage-footer actions form-actions no-print">
+                    <button type="button" class="secondary" data-wizard-prev="1">← Voltar</button>
+                    <button type="button" class="primary ops-btn-wave" data-wizard-next="3">Seguir para observações →</button>
+                  </div>
+                </div>
+
+                <!-- Etapa 3: Observações e envio -->
+                <div class="wizard-stage hidden" data-step="3">
+                  <div class="wizard-stage-body ops-confer-stage">
+                    <div class="ops-notes-box">
+                      <label for="notes">Observações ou nº de requisição futura (opcional)</label>
+                      <textarea id="notes" rows="7" placeholder="Ex: Solicitado pelo plantão noturno; aguarda geração de pedido no ERP..."></textarea>
+                    </div>
+                  </div>
+
+                  <div class="ops-stage-footer actions form-actions no-print">
+                    <button type="button" class="secondary" data-wizard-prev="2">← Ajustar materiais</button>
+                    <div class="ops-footer-right">
+                      <button type="button" class="secondary ops-btn-wave" id="saveAndPrint">Finalizar e imprimir</button>
+                      <button type="button" class="primary ops-btn-wave" id="save">Finalizar retirada</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Etapa 4: Conclusão -->
+                <div class="wizard-stage hidden" data-step="4">
+                  <div class="wizard-stage-body ops-completion-stage">
+                    <div id="withdrawalCompletionCard"></div>
+                  </div>
+                </div>
+
+                <div id="formMessage" class="status-msg ops-inline-toast" role="status"></div>
+              </div>
+            </div>
+
+            <aside class="ops-side-col no-print" aria-label="Espelho ao vivo e retiradas recentes">
+              <article class="bento-card ops-mirror-card spotlight-card">
+                <div class="bento-head bento-head--act">
+                  <span>Espelho da Retirada</span>
+                  <span class="tag bento-head-pill" id="withdrawalMirrorBadge">0 itens</span>
+                </div>
+                <div class="bento-content ops-mirror-body" id="withdrawalMirrorBody"></div>
+              </article>
+
+              <article class="bento-card ops-recent-card tv-panel spotlight-card" id="withdrawalRecentPanel">
+                <div class="bento-head bento-head--amber">
+                  <span>Retiradas de Hoje</span>
+                  <span class="tag bento-head-pill" id="withdrawalRecentCountPill">0</span>
+                </div>
+                <div class="bento-content ops-recent-body" id="withdrawalRecentBody"></div>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <!-- MÓDULO 2: EMPRÉSTIMOS UNIFICADOS (SAÍDAS, PENDENTES E RECEBIMENTO · BENTO EMERALD) -->
+        <section id="loan_out" class="panel layout-ops hidden">
+          <div class="ops-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+            </svg>
+            <div class="hero-copy">
+              <h2 id="loanFormTitle" class="ops-hero-title is-display">Empréstimos</h2>
+            </div>
+            <div class="ops-hub-segmented no-print" role="tablist" aria-label="Ambientes de empréstimos">
+              <button type="button" class="hub-tab-btn active" data-subtab="new_loan_out">Nova saída</button>
+              <button type="button" class="hub-tab-btn" data-subtab="track_loan_out">
+                <span>Acompanhar saídas</span>
+                <span class="hub-count-badge" id="loanOutHubPendingBadge" hidden>0</span>
+              </button>
+              <button type="button" class="hub-tab-btn" data-loan-jump="loan_in:history_loan_in">Devoluções e entradas</button>
+            </div>
+          </div>
+
+          <div id="loanDraftBanner" class="draft-banner hidden no-print">
+            <span id="loanDraftText">Rascunho de empréstimo recuperado.</span>
+            <div class="actions inline-actions">
+              <button type="button" class="secondary sm" data-action="restore-loan-draft">Restaurar</button>
+              <button type="button" class="quiet sm" data-action="discard-loan-draft">Descartar</button>
+            </div>
+          </div>
+
+          <div id="loanEditBanner" class="edit-banner hidden">
+            <span id="loanEditBannerText">Editando saída EMP-00</span>
+            <button type="button" class="secondary sm" id="cancelLoanEditBtn">Cancelar edição</button>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill" data-subtab-panel="new_loan_out">
+            <div class="ops-bento-grid">
+              <div class="bento-card wizard-shell ops-wizard-card spotlight-card" id="loanOutWizardShell">
+                <div class="bento-head bento-head--mov">
+                  <span id="loanOutStageTitle">Identificação do empréstimo</span>
+                  <div class="wizard-steps ops-wizard-steps no-print" role="tablist" aria-label="Etapas do empréstimo">
+                    <button type="button" class="wizard-step-btn is-active" data-step="1" aria-current="step">
+                      <span class="step-num">1</span>
+                      <span>Identificação</span>
+                    </button>
+                    <button type="button" class="wizard-step-btn" data-step="2" aria-current="false">
+                      <span class="step-num">2</span>
+                      <span>Materiais</span>
+                    </button>
+                    <button type="button" class="wizard-step-btn" data-step="3" aria-current="false">
+                      <span class="step-num">3</span>
+                      <span>Condições</span>
+                    </button>
+                    <button type="button" class="wizard-step-btn" data-step="4" aria-current="false">
+                      <span class="step-num">4</span>
+                      <span>Conclusão</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ops-progress-track no-print" aria-hidden="true">
+                  <div class="ops-progress-fill" id="loanOutProgressFill" style="width:25%"></div>
+                </div>
+
+                <div class="ops-wizard-body">
+                  <!-- Etapa 1: Identificação -->
+                  <div class="wizard-stage" data-step="1">
+                    <div class="wizard-stage-body ops-step1-body">
+                      <div class="ops-step1-fields">
+                        <div class="grid ops-form-grid">
+                          <div class="ops-input-tile">
+                            <label for="loanRequester">Solicitante *</label>
+                            <input id="loanRequester" list="peopleCatalog" autocomplete="off" placeholder="Ex: Enf. Carla Mendes">
+                          </div>
+                          <div class="ops-input-tile">
+                            <label for="loanReceiver">
+                              <span>Recebedor *</span>
+                              <button type="button" class="link-btn" id="loanSameAsRequester">Mesmo solicitante</button>
+                            </label>
+                            <input id="loanReceiver" list="peopleCatalog" autocomplete="off" placeholder="Quem retirou no balcão">
+                          </div>
+                          <div class="ops-input-tile">
+                            <label for="loanSector">Empresa / Unidade *</label>
+                            <input id="loanSector" list="companyCatalog" autocomplete="off" placeholder="Ex: Hospital / Unidade parceira">
+                            <datalist id="companyCatalog"></datalist>
+                          </div>
+                          <div class="ops-input-tile">
+                            <label for="loanStorekeeper">Almoxarife *</label>
+                            <input id="loanStorekeeper" autocomplete="off" placeholder="Responsável pela entrega">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="quiet sm" id="clearLoan">Limpar rascunho</button>
+                      <button type="button" class="primary ops-btn-wave" data-wizard-next="2">Continuar para materiais →</button>
+                    </div>
+                  </div>
+
+                  <!-- Etapa 2: Materiais -->
+                  <div class="wizard-stage hidden" data-step="2">
+                    <div class="wizard-stage-body ops-step2-body">
+                      <div class="ops-entry-panel" id="loanEntryBox">
+                        <div class="ops-entry-primary">
+                          <div class="product">
+                            <label for="loanProduct">Material ou equipamento *</label>
+                            <input id="loanProduct" list="productCatalog" autocomplete="off" placeholder="Código # ou nome do material...">
+                          </div>
+                          <div class="ops-qty-group">
+                            <label for="loanQuantity">Quantidade *</label>
+                            <div class="ops-qty-stepper">
+                              <button type="button" class="ops-qty-btn" id="loanQtyMinusBtn" aria-label="Diminuir quantidade">−</button>
+                              <input id="loanQuantity" type="number" min="0.01" step="any" value="1">
+                              <button type="button" class="ops-qty-btn" id="loanQtyPlusBtn" aria-label="Aumentar quantidade">+</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="ops-entry-secondary">
+                          <div>
+                            <label for="loanUnit">Unidade</label>
+                            <select id="loanUnit">
+                              <option>Unidade</option>
+                              <option>Pacote</option>
+                              <option>Caixa</option>
+                              <option>Frasco</option>
+                              <option>Ampola</option>
+                              <option>Comprimido</option>
+                              <option>Rolo</option>
+                              <option>Kit</option>
+                              <option>Par</option>
+                              <option>Litro</option>
+                              <option>Outro</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label for="loanBatch">Lote / Patrimônio</label>
+                            <input id="loanBatch" autocomplete="off" placeholder="Ex: PAT-102">
+                          </div>
+                          <div>
+                            <label for="loanExpiry">Validade</label>
+                            <input id="loanExpiry" type="month">
+                          </div>
+                        </div>
+
+                        <div class="ops-entry-footer">
+                          <span id="loanEntryModeHint" class="ops-entry-mode-hint"></span>
+                          <div class="ops-entry-footer-btns">
+                            <button type="button" class="quiet sm" id="cancelLoanItemEditBtn" hidden>Cancelar edição</button>
+                            <button type="button" class="primary ops-btn-wave ops-add-item-btn" id="loanAddItem">+ Incluir na saída</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div id="loanStockHint" class="muted" aria-live="polite"></div>
+                      <div id="loanFefoHint" class="fefo-hint" hidden></div>
+                      <div id="loanExpiryHint" class="expiry-hint"></div>
+
+                      <div class="ops-tray-section">
+                        <div class="ops-tray-divider">
+                          <span>Itens incluídos no empréstimo</span>
+                          <span class="tag" id="loanTrayCountPill">0 itens</span>
+                        </div>
+                        <div id="loanItemList" class="ops-tray-list" aria-live="polite"></div>
+                      </div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="secondary" data-wizard-prev="1">← Voltar</button>
+                      <button type="button" class="primary ops-btn-wave" data-wizard-next="3">Condições e envio →</button>
+                    </div>
+                  </div>
+
+                  <!-- Etapa 3: Condições de retorno e observações -->
+                  <div class="wizard-stage hidden" data-step="3">
+                    <div class="wizard-stage-body ops-step3-loan-body">
+                      <div class="ops-loan-cond-top">
+                        <div class="ops-input-tile">
+                          <label for="loanExpectedReturn">Previsão de retorno</label>
+                          <input id="loanExpectedReturn" type="date">
+                          <div class="ops-date-quick-row">
+                            <button type="button" class="ops-mini-date-btn" data-loan-days="3">+3 dias</button>
+                            <button type="button" class="ops-mini-date-btn" data-loan-days="7">+7 dias</button>
+                            <button type="button" class="ops-mini-date-btn" data-loan-days="15">+15 dias</button>
+                            <button type="button" class="ops-mini-date-btn" data-loan-days="30">+30 dias</button>
+                          </div>
+                        </div>
+                        <div class="ops-notes-box">
+                          <label for="loanNotes">Observações e acordo de devolução (opcional)</label>
+                          <textarea id="loanNotes" rows="3" placeholder="Ex: Retorno previsto para o próximo plantão; conferir integridade..."></textarea>
+                        </div>
+                      </div>
+
+                      <div class="ops-reason-section">
+                        <label for="loanReason">Finalidade do empréstimo</label>
+                        <select id="loanReason" class="sr-only" tabindex="-1" aria-hidden="true">
+                          <option>Empréstimo temporário entre empresas / unidades</option>
+                          <option>Cobertura de falta momentânea no setor</option>
+                          <option>Uso em procedimento / equipamento</option>
+                          <option>Aguardando reposição / retorno de lote</option>
+                          <option>Outro</option>
+                        </select>
+                        <div id="loanReasonGrid" class="ops-reason-grid ops-reason-grid-2" role="radiogroup" aria-label="Finalidade do empréstimo">
+                          <button type="button" class="ops-reason-card is-selected" data-loan-reason-val="Empréstimo temporário entre empresas / unidades" aria-pressed="true">
+                            <span class="ops-reason-dot" aria-hidden="true"></span>
+                            <span>Entre empresas / unidades</span>
+                          </button>
+                          <button type="button" class="ops-reason-card" data-loan-reason-val="Cobertura de falta momentânea no setor" aria-pressed="false">
+                            <span class="ops-reason-dot" aria-hidden="true"></span>
+                            <span>Cobertura de falta momentânea</span>
+                          </button>
+                          <button type="button" class="ops-reason-card" data-loan-reason-val="Uso em procedimento / equipamento" aria-pressed="false">
+                            <span class="ops-reason-dot" aria-hidden="true"></span>
+                            <span>Uso em procedimento</span>
+                          </button>
+                          <button type="button" class="ops-reason-card" data-loan-reason-val="Aguardando reposição / retorno de lote" aria-pressed="false">
+                            <span class="ops-reason-dot" aria-hidden="true"></span>
+                            <span>Aguardando reposição de lote</span>
+                          </button>
+                          <button type="button" class="ops-reason-card" data-loan-reason-val="Outro" aria-pressed="false">
+                            <span class="ops-reason-dot" aria-hidden="true"></span>
+                            <span>Outra finalidade</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="secondary" data-wizard-prev="2">← Ajustar materiais</button>
+                      <div class="ops-footer-right">
+                        <button type="button" class="secondary ops-btn-wave" id="saveLoanAndPrint">Finalizar e imprimir</button>
+                        <button type="button" class="primary ops-btn-wave" id="saveLoan">Finalizar saída</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Etapa 4: Conclusão -->
+                  <div class="wizard-stage hidden" data-step="4">
+                    <div class="wizard-stage-body ops-completion-stage">
+                      <div id="loanOutCompletionCard"></div>
+                    </div>
+                  </div>
+
+                  <div id="loanMessage" class="status-msg ops-inline-toast" role="status"></div>
+                </div>
+              </div>
+
+              <aside class="ops-side-col no-print" aria-label="Espelho do empréstimo e empréstimos em aberto">
+                <article class="bento-card ops-mirror-card spotlight-card">
+                  <div class="bento-head bento-head--act">
+                    <span>Espelho do Empréstimo</span>
+                    <span class="tag bento-head-pill" id="loanOutMirrorBadge">0 itens</span>
+                  </div>
+                  <div class="bento-content ops-mirror-body" id="loanOutMirrorBody"></div>
+                </article>
+
+                <article class="bento-card ops-recent-card tv-panel spotlight-card" id="loanOutOpenSidePanel">
+                  <div class="bento-head bento-head--amber">
+                    <span>Empréstimos em Aberto</span>
+                    <span class="tag bento-head-pill" id="loanOutOpenSidePill">0</span>
+                  </div>
+                  <div class="bento-content ops-recent-body" id="loanOutOpenSideBody"></div>
+                </article>
+              </aside>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="track_loan_out">
+            <div class="ops-kpi-strip no-print" id="loanOutKpiStrip"></div>
+            <div class="bento-card ops-table-card spotlight-card">
+              <div class="bento-head bento-head--mov">
+                <span>Acompanhar Saídas e Pendências</span>
+                <div class="ops-head-right no-print">
+                  <button type="button" class="bento-head-btn" data-loan-jump="loan_in:new_loan_in">+ Entrada de terceiros</button>
+                  <span class="tag bento-head-pill" id="loanOutTableCountPill">0 registros</span>
+                </div>
+              </div>
+              <div class="bento-content ops-table-body">
+                <div class="grid-3 filter-bar no-print">
+                  <div>
+                    <label for="loanSearch">Pesquisar saída</label>
+                    <input id="loanSearch" placeholder="Protocolo, empresa, pessoa ou item...">
+                  </div>
+                  <div>
+                    <label for="loanFilterSector">Empresa / Unidade</label>
+                    <select id="loanFilterSector">
+                      <option value="">Todas as empresas / unidades</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="loanFilterStatus">Situação</label>
+                    <select id="loanFilterStatus">
+                      <option value="">Todas</option>
+                      <option value="open">Aguardando devolução</option>
+                      <option value="late">Atrasadas</option>
+                      <option value="returned">Devolvidas</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="loanRecords" class="data-grid-shell"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 3: ENTRADA E DEVOLUÇÃO DE EMPRÉSTIMOS (INTEGRADO AO HUB DE EMPRÉSTIMOS) -->
+        <section id="loan_in" class="panel layout-ops hidden">
+          <div class="ops-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+            </svg>
+            <div class="hero-copy">
+              <h2 class="ops-hero-title is-display">Empréstimos</h2>
+            </div>
+            <div class="ops-hub-segmented no-print" role="tablist" aria-label="Ambientes de empréstimos">
+              <button type="button" class="hub-tab-btn" data-loan-jump="loan_out:new_loan_out">Nova saída</button>
+              <button type="button" class="hub-tab-btn" data-loan-jump="loan_out:track_loan_out">
+                <span>Acompanhar saídas</span>
+                <span class="hub-count-badge" id="loanInHubPendingBadge" hidden>0</span>
+              </button>
+              <button type="button" class="hub-tab-btn active" data-subtab="history_loan_in">Devoluções e entradas</button>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="new_loan_in">
+            <div class="ops-bento-grid">
+              <div class="bento-card wizard-shell ops-wizard-card spotlight-card" id="loanInWizardShell">
+                <div class="bento-head bento-head--act">
+                  <div class="ops-head-left">
+                    <button type="button" class="bento-head-btn no-print" data-jump-subtab="loan_in:history_loan_in">← Voltar</button>
+                    <span id="loanInStageTitle">Entrada de terceiros · Origem</span>
+                  </div>
+                  <div class="wizard-steps ops-wizard-steps no-print" role="tablist" aria-label="Etapas da entrada">
+                    <button type="button" class="wizard-step-btn is-active" data-step="1" aria-current="step">
+                      <span class="step-num">1</span>
+                      <span>Origem</span>
+                    </button>
+                    <button type="button" class="wizard-step-btn" data-step="2" aria-current="false">
+                      <span class="step-num">2</span>
+                      <span>Itens recebidos</span>
+                    </button>
+                    <button type="button" class="wizard-step-btn" data-step="3" aria-current="false">
+                      <span class="step-num">3</span>
+                      <span>Conclusão</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ops-progress-track no-print" aria-hidden="true">
+                  <div class="ops-progress-fill" id="loanInProgressFill" style="width:33%"></div>
+                </div>
+
+                <div class="ops-wizard-body">
+                  <div class="wizard-stage" data-step="1">
+                    <div class="wizard-stage-body ops-step1-body">
+                      <div class="ops-step1-fields">
+                        <div class="grid ops-form-grid">
+                          <div class="ops-input-tile">
+                            <label for="loanInOrigin">Origem *</label>
+                            <input id="loanInOrigin" list="peopleCatalog" autocomplete="off" placeholder="Setor ou unidade de origem">
+                          </div>
+                          <div class="ops-input-tile">
+                            <label for="loanInReceiver">Recebido por *</label>
+                            <input id="loanInReceiver" autocomplete="off" placeholder="Responsável no almoxarifado">
+                          </div>
+                          <div class="ops-input-tile">
+                            <label for="loanInSector">Empresa / Unidade *</label>
+                            <input id="loanInSector" list="companyCatalog" autocomplete="off" placeholder="Hospital ou empresa vinculada">
+                          </div>
+                          <div class="ops-input-tile">
+                            <label for="loanInRefProtocol">Protocolo de saída (opcional)</label>
+                            <input id="loanInRefProtocol" autocomplete="off" placeholder="Ex: EMP-01 ou Guia">
+                          </div>
+                        </div>
+                      </div>
+                      <div id="loanReferenceSummary" class="reference-summary" role="status" hidden></div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="quiet sm" id="clearLoanInBtn">Limpar</button>
+                      <button type="button" class="primary ops-btn-wave" data-wizard-next="2">Continuar para itens →</button>
+                    </div>
+                  </div>
+
+                  <div class="wizard-stage hidden" data-step="2">
+                    <div class="wizard-stage-body ops-step2-body">
+                      <div class="ops-entry-panel" id="loanInEntryBox">
+                        <div class="ops-entry-primary">
+                          <div class="product">
+                            <label for="loanInProduct">Material ou equipamento *</label>
+                            <input id="loanInProduct" list="productCatalog" autocomplete="off" placeholder="Código # ou nome do material...">
+                          </div>
+                          <div class="ops-qty-group">
+                            <label for="loanInQuantity">Quantidade *</label>
+                            <div class="ops-qty-stepper">
+                              <button type="button" class="ops-qty-btn" id="loanInQtyMinusBtn" aria-label="Diminuir quantidade">−</button>
+                              <input id="loanInQuantity" type="number" min="0.01" step="any" value="1">
+                              <button type="button" class="ops-qty-btn" id="loanInQtyPlusBtn" aria-label="Aumentar quantidade">+</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="ops-entry-secondary">
+                          <div>
+                            <label for="loanInUnit">Unidade</label>
+                            <select id="loanInUnit">
+                              <option>Unidade</option>
+                              <option>Pacote</option>
+                              <option>Caixa</option>
+                              <option>Frasco</option>
+                              <option>Ampola</option>
+                              <option>Comprimido</option>
+                              <option>Rolo</option>
+                              <option>Kit</option>
+                              <option>Par</option>
+                              <option>Litro</option>
+                              <option>Outro</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label for="loanInBatch">Lote / Patrimônio</label>
+                            <input id="loanInBatch" autocomplete="off" placeholder="Ex: PAT-102">
+                          </div>
+                          <div>
+                            <label for="loanInCondition">Condição</label>
+                            <select id="loanInCondition">
+                              <option>Íntegro / Conforme</option>
+                              <option>Com avaria / Ressalva</option>
+                              <option>Uso parcial / Consumido</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div class="ops-entry-footer">
+                          <span id="loanInEntryModeHint" class="ops-entry-mode-hint"></span>
+                          <div class="ops-entry-footer-btns">
+                            <button type="button" class="quiet sm" id="cancelLoanInItemEditBtn" hidden>Cancelar edição</button>
+                            <button type="button" class="primary ops-btn-wave ops-add-item-btn" id="loanInAddItem">+ Incluir na entrada</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div id="loanInStockHint" class="muted" aria-live="polite"></div>
+
+                      <div class="ops-tray-section">
+                        <div class="ops-tray-divider">
+                          <span>Itens incluídos no recebimento</span>
+                          <span class="tag" id="loanInTrayCountPill">0 itens</span>
+                        </div>
+                        <div id="loanInItemList" class="ops-tray-list" aria-live="polite"></div>
+                      </div>
+
+                      <div class="ops-loanin-notes-row">
+                        <label for="loanInNotes">Observação do recebimento (opcional)</label>
+                        <input id="loanInNotes" autocomplete="off" placeholder="Ex: Conferido na entrega...">
+                      </div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="secondary" data-wizard-prev="1">← Voltar</button>
+                      <button type="button" class="primary ops-btn-wave" id="saveLoanInBtn">Finalizar entrada</button>
+                    </div>
+                  </div>
+
+                  <div class="wizard-stage hidden" data-step="3">
+                    <div class="wizard-stage-body ops-completion-stage">
+                      <div id="loanInCompletionCard"></div>
+                    </div>
+                  </div>
+
+                  <div id="loanInMessage" class="status-msg ops-inline-toast" role="status"></div>
+                </div>
+              </div>
+
+              <aside class="ops-side-col no-print" aria-label="Espelho do recebimento e saídas em aberto">
+                <article class="bento-card ops-mirror-card spotlight-card">
+                  <div class="bento-head bento-head--act">
+                    <span>Espelho do Recebimento</span>
+                    <span class="tag bento-head-pill" id="loanInMirrorBadge">0 itens</span>
+                  </div>
+                  <div class="bento-content ops-mirror-body" id="loanInMirrorBody"></div>
+                </article>
+
+                <article class="bento-card ops-recent-card tv-panel spotlight-card" id="loanInPendingSidePanel">
+                  <div class="bento-head bento-head--amber">
+                    <span>Saídas em Aberto</span>
+                    <span class="tag bento-head-pill" id="loanInPendingSidePill">0</span>
+                  </div>
+                  <div class="bento-content ops-recent-body" id="loanInPendingSideBody"></div>
+                </article>
+              </aside>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill" data-subtab-panel="history_loan_in">
+            <div class="ops-kpi-strip no-print" id="loanInKpiStrip"></div>
+            <div class="bento-card ops-table-card spotlight-card">
+              <div class="bento-head bento-head--act">
+                <span>Devoluções e Entradas</span>
+                <div class="ops-head-right no-print">
+                  <button type="button" class="bento-head-btn" id="openStandaloneLoanInBtn" data-jump-subtab="loan_in:new_loan_in">+ Entrada de terceiros</button>
+                  <span class="tag bento-head-pill" id="loanInTableCountPill">0 registros</span>
+                </div>
+              </div>
+              <div class="bento-content ops-table-body">
+                <div class="grid filter-bar no-print">
+                  <div>
+                    <label for="loanInSearch">Pesquisar entrada ou devolução</label>
+                    <input id="loanInSearch" placeholder="Código ENT, referência EMP, empresa ou item...">
+                  </div>
+                  <div>
+                    <label for="loanInFilterType">Origem do lançamento</label>
+                    <select id="loanInFilterType">
+                      <option value="">Todos os registros</option>
+                      <option value="linked">Devoluções vinculadas (EMP)</option>
+                      <option value="standalone">Entradas de terceiros / avulsas</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="loanInRecordsList" class="data-grid-shell"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 4: HISTÓRICO (DATA GRID OPERACIONAL + GAVETA · BENTO EMERALD) -->
+        <section id="history" class="panel layout-ops hidden">
+          <div class="ops-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+            </svg>
+            <div class="hero-copy">
+              <h2 class="ops-hero-title is-display">Histórico de movimentações</h2>
+            </div>
+            <div class="ops-hero-controls no-print">
+              <div class="ops-hub-segmented" id="historyDensitySwitch" role="group" aria-label="Densidade da tabela">
+                <button type="button" class="hub-tab-btn density-btn active is-active" data-density-mode="comfortable" aria-pressed="true">Confortável</button>
+                <button type="button" class="hub-tab-btn density-btn" data-density-mode="compact" aria-pressed="false">Compacta</button>
+              </div>
+              <label class="ops-hero-toggle" for="historyTwoCopies">
+                <input type="checkbox" id="historyTwoCopies" checked>
+                <span class="ops-toggle-switch" aria-hidden="true"></span>
+                <span>2 vias na impressão</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ops-kpi-strip no-print" id="historyKpiStrip"></div>
+
+          <div class="bento-card ops-table-card spotlight-card">
+            <div class="bento-head bento-head--mov">
+              <span>Linha de Registros Unificada</span>
+              <div class="ops-head-right no-print">
+                <button type="button" class="bento-head-btn" data-history-chip="stock">Ajustes de estoque</button>
+                <button type="button" class="bento-head-btn" id="historyClearFiltersBtn" hidden>Limpar filtros</button>
+                <span class="tag bento-head-pill" id="historyTableCountPill">0 registros</span>
+              </div>
+            </div>
+            <div class="bento-content ops-table-body">
+              <div class="filter-bar history-filters no-print">
+                <div>
+                  <label for="search">Pesquisar</label>
+                  <input id="search" placeholder="Código, nome, produto, lote ou Req...">
+                </div>
+                <div>
+                  <label for="filterType">Tipo</label>
+                  <select id="filterType">
+                    <option value="">Todas</option>
+                    <option value="withdrawal">Retiradas (SAI)</option>
+                    <option value="loan_out">Empréstimos saída (EMP)</option>
+                    <option value="loan_in">Empréstimos entrada (ENT)</option>
+                    <option value="stock">Estoque (EST)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="filterSector">Setor / Unidade</label>
+                  <select id="filterSector">
+                    <option value="">Todos</option>
+                    <option value="Atendimento">Atendimento</option>
+                    <option value="CME">CME</option>
+                    <option value="Farmácia">Farmácia</option>
+                    <option value="Farmácia Setor">Farmácia Setor</option>
+                    <option value="Farmácia Oncológico">Farmácia Oncológico</option>
+                    <option value="Hospitalidade">Hospitalidade</option>
+                    <option value="Unidade de Internação">Unidade de Internação</option>
+                    <option value="Centro Cirúrgico">Centro Cirúrgico</option>
+                    <option value="Endoscopia">Endoscopia</option>
+                    <option value="CTI">CTI</option>
+                    <option value="Nutrição">Nutrição</option>
+                    <option value="Almoxarifado">Almoxarifado</option>
+                    <option value="Imagem">Imagem</option>
+                    <option value="Radiologia">Radiologia</option>
+                    <option value="Mamografia">Mamografia</option>
+                    <option value="Tomografia">Tomografia</option>
+                    <option value="Pronto Atendimento">Pronto Atendimento</option>
+                    <option value="Laboratório">Laboratório</option>
+                    <option value="Ortopedia">Ortopedia</option>
+                    <option value="Outros">Outros</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="filterPeriod">Período</label>
+                  <select id="filterPeriod">
+                    <option value="">Todos</option>
+                    <option value="today">Hoje</option>
+                    <option value="7d">7 dias</option>
+                    <option value="30d">30 dias</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="filterStatus">Situação</label>
+                  <select id="filterStatus">
+                    <option value="">Todas</option>
+                    <option value="pending">Pendente lançamento</option>
+                    <option value="done">Lançado no sistema</option>
+                    <option value="open">Empréstimo em aberto</option>
+                    <option value="returned">Empréstimo devolvido</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="historyRecords" class="data-grid-shell"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 5: ESTOQUE (CENTRAL DE INTELIGÊNCIA BENTO EMERALD · FAMÍLIA FOTO 6) -->
+        <section id="stock" class="panel layout-ops hidden">
+          <div class="ops-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+            </svg>
+            <div class="hero-copy">
+              <div class="ops-hero-kicker">
+                <span class="ops-hero-badge">Almoxarifado</span>
+              </div>
+              <h2 class="ops-hero-title is-display">Estoque</h2>
+            </div>
+            <div class="ops-hero-controls no-print">
+              <div class="ops-hub-segmented" id="stockHubTabs" role="tablist" aria-label="Seções do estoque">
+                <button type="button" class="hub-tab-btn active" data-subtab="stock_overview">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                  <span>Visão geral</span>
+                </button>
+                <button type="button" class="hub-tab-btn" data-subtab="items">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                  <span>Catálogo</span>
+                </button>
+                <button type="button" class="hub-tab-btn" data-subtab="move">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                  <span>Movimentos</span>
+                </button>
+                <button type="button" class="hub-tab-btn" data-subtab="alerts">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                  <span>Alertas</span>
+                  <span class="hub-count-badge" id="stockAlertsHubBadge" hidden>0</span>
+                </button>
+                <button type="button" class="hub-tab-btn" data-subtab="register">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                  <span>Cadastrar</span>
+                </button>
+              </div>
+              <button type="button" class="hero-btn-ghost stock-sync-btn" id="stockKanbanBtn" title="Sincronizar catálogo com o Kanban de Compras">
+                <svg class="stock-sync-spin-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                <svg class="stock-sync-check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="stockKanbanBtnLabel">Sincronizar</span>
+              </button>
+              <button type="button" class="hero-btn-eye" id="stockExpandAllBtn" aria-pressed="false" title="Alternar cards resumidos ou expandidos na Visão Geral" aria-label="Alternar detalhamento da Visão Geral">
+                <svg class="ov-eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                <svg class="ov-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="metric-grid kpi-grid stock-kpi-grid no-print" id="stockKpis">
+            <button type="button" class="metric-card kpi-card surface-interactive spotlight-card is-interactive" data-stock-jump="items">
+              <span class="kpi-main-row">
+                <span class="kpi-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                </span>
+                <span class="kpi-copy">
+                  <span class="metric-label">Materiais</span>
+                  <strong class="metric-value" id="stockTotalItems">0</strong>
+                </span>
+              </span>
+              <span class="kpi-hover-meta">
+                <span class="kpi-sub" id="stockTotalItemsSub">0 categorias</span>
+                <span class="kpi-cue">
+                  <span>Catálogo</span>
+                  <svg class="kpi-nav-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="metric-card kpi-card surface-interactive spotlight-card is-interactive" id="stockLowKpiCard" data-stock-jump="alerts">
+              <span class="kpi-main-row">
+                <span class="kpi-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </span>
+                <span class="kpi-copy">
+                  <span class="metric-label">Alertas</span>
+                  <strong class="metric-value" id="stockLowCount">0</strong>
+                </span>
+              </span>
+              <span class="kpi-hover-meta">
+                <span class="kpi-sub" id="stockAlertsSub">Tudo em dia</span>
+                <span class="kpi-cue">
+                  <span>Resolver</span>
+                  <svg class="kpi-nav-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="metric-card kpi-card surface-interactive spotlight-card is-interactive" id="stockOcKpiCard" data-stock-jump="items-oc">
+              <span class="kpi-main-row">
+                <span class="kpi-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+                </span>
+                <span class="kpi-copy">
+                  <span class="metric-label">Ordens de compra</span>
+                  <strong class="metric-value" id="stockOcCount">0</strong>
+                </span>
+              </span>
+              <span class="kpi-hover-meta">
+                <span class="kpi-sub" id="stockOcSub">Nenhuma OC aberta</span>
+                <span class="kpi-cue">
+                  <span>Consultar</span>
+                  <svg class="kpi-nav-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="metric-card kpi-card surface-interactive spotlight-card is-interactive" data-stock-jump="move">
+              <span class="kpi-main-row">
+                <span class="kpi-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                </span>
+                <span class="kpi-copy">
+                  <span class="metric-label">Movimentações</span>
+                  <strong class="metric-value" id="stockMoveCount">0</strong>
+                </span>
+              </span>
+              <span class="kpi-hover-meta">
+                <span class="kpi-sub" id="stockMoveSub">0 operacionais</span>
+                <span class="kpi-cue">
+                  <span>Histórico</span>
+                  <svg class="kpi-nav-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill" data-subtab-panel="stock_overview">
+            <div id="stockOverviewBody" class="ops-bento-fill"></div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="items">
+            <div class="bento-card ops-table-card spotlight-card">
+              <div class="bento-head bento-head--mov">
+                <span>Catálogo</span>
+                <div class="ops-head-right no-print">
+                  <div class="ov-segmented is-on-dark" id="stockCatalogViewToggle" role="group" aria-label="Modo de exibição do catálogo">
+                    <button type="button" class="ov-seg-btn is-active" data-catalog-view="list" aria-pressed="true">Lista</button>
+                    <button type="button" class="ov-seg-btn" data-catalog-view="table" aria-pressed="false">Tabela</button>
+                  </div>
+                  <button type="button" class="bento-head-btn" id="stockImportBtn">Importar CSV</button>
+                  <input type="file" id="stockImportInput" accept=".csv,text/csv" hidden>
+                  <button type="button" class="bento-head-btn" id="stockExportBtn">Exportar CSV</button>
+                  <button type="button" class="bento-head-btn" data-stock-jump="register">+ Novo</button>
+                  <span class="tag bento-head-pill" id="stockItemsCountPill">0 itens</span>
+                </div>
+              </div>
+              <div class="bento-content ops-table-body">
+                <div class="filter-bar stock-items-filter no-print">
+                  <div class="stock-items-filter-input">
+                    <label for="stockSearch">Buscar material</label>
+                    <input id="stockSearch" placeholder="Nome completo, código # ou categoria...">
+                  </div>
+                  <div class="stock-filter-col">
+                    <label for="stockCategoryFilter">Categoria</label>
+                    <select id="stockCategoryFilter"><option value="">Todas as categorias</option></select>
+                  </div>
+                  <div class="stock-filter-col">
+                    <label for="stockStatusFilter">Filtro</label>
+                    <select id="stockStatusFilter">
+                      <option value="">Todos</option>
+                      <option value="alerts">Alertas ativos</option>
+                      <option value="with-oc">Com OC aberta</option>
+                      <option value="kanban-warn">Kanban Atenção / Crítico</option>
+                      <option value="low">Abaixo do mínimo</option>
+                      <option value="zero">Sem saldo</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="stockItemsList" class="data-grid-shell"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="move">
+            <div class="stock-move-bento">
+              <div class="bento-card spotlight-card stock-manual-bento">
+                <div class="bento-head bento-head--act">
+                  <span>Movimentar estoque</span>
+                  <div class="ov-segmented is-on-dark" id="stockMoveTypeSwitch" role="group" aria-label="Tipo de movimentação">
+                    <button type="button" class="ov-seg-btn is-active" data-move-type="entry" aria-pressed="true">+ Entrada</button>
+                    <button type="button" class="ov-seg-btn" data-move-type="exit" aria-pressed="false">− Saída</button>
+                  </div>
+                </div>
+                <div class="bento-content ops-wizard-body">
+                  <select id="stockMoveType" hidden><option value="entry">Entrada (+)</option><option value="exit">Saída (−)</option></select>
+                  <div class="grid ops-form-grid stock-movement-form">
+                    <div class="ops-input-tile span-2">
+                      <label for="stockMoveItemSearch">Material *</label>
+                      <div class="stock-item-picker">
+                        <input id="stockMoveItemSearch" autocomplete="off" placeholder="Digite código ou nome para filtrar...">
+                        <select id="stockMoveItem"><option value="">Selecione um material...</option></select>
+                      </div>
+                    </div>
+                    <div class="ops-input-tile">
+                      <label for="stockMoveQty">Quantidade *</label>
+                      <input id="stockMoveQty" type="number" min="0.01" step="any" value="1">
+                    </div>
+                    <div class="ops-input-tile">
+                      <label for="stockMoveBatch">Lote</label>
+                      <input id="stockMoveBatch" autocomplete="off" placeholder="Ex.: L2409A">
+                    </div>
+                    <div class="ops-input-tile">
+                      <label for="stockMoveExpiry">Validade</label>
+                      <input id="stockMoveExpiry" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="AAAA-MM">
+                    </div>
+                    <div class="ops-input-tile">
+                      <label for="stockMoveReason">Documento / Motivo</label>
+                      <input id="stockMoveReason" placeholder="Ex.: NF 4812, inventário...">
+                    </div>
+                  </div>
+                  <div id="stockMovePreview" class="stock-move-preview" aria-live="polite"></div>
+                  <div id="stockMoveMessage" class="status-msg" role="status"></div>
+                  <div class="ops-stage-footer actions form-actions no-print">
+                    <span class="muted" style="font-size:0.76rem">Simulação automática antes de confirmar</span>
+                    <button type="button" class="primary ops-btn-wave" id="stockRegisterMoveBtn">Confirmar movimentação</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bento-card ops-table-card spotlight-card">
+                <div class="bento-head bento-head--mov">
+                  <span>Timeline de Movimentos</span>
+                  <span class="tag bento-head-pill" id="stockMovesCountPill">0 movimentos</span>
+                </div>
+                <div class="bento-content ops-table-body">
+                  <div class="filter-bar stock-moves-filter no-print">
+                    <div class="stock-items-filter-input">
+                      <label for="stockMovementSearch">Pesquisar timeline</label>
+                      <input id="stockMovementSearch" placeholder="Material, protocolo, operador ou motivo...">
+                    </div>
+                    <label class="check-inline" title="Inclui as cargas iniciais geradas automaticamente pelo Kanban">
+                      <input type="checkbox" id="stockShowKanbanMoves">
+                      <span id="stockShowKanbanLabel">Exibir cargas iniciais do Kanban</span>
+                    </label>
+                  </div>
+                  <div id="stockMovementsList" class="data-grid-shell"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="register">
+            <div class="stock-register-bento">
+              <div class="bento-card ops-wizard-card spotlight-card stock-register-card">
+                <div class="bento-head bento-head--act">
+                  <span id="stockFormTitle">Cadastrar material</span>
+                  <div class="ops-head-right no-print">
+                    <button type="button" class="bento-head-btn" data-stock-jump="items">Ver catálogo</button>
+                  </div>
+                </div>
+                <form id="stockItemForm" class="ops-wizard-body">
+                  <input type="hidden" id="stockItemId">
+                  <div class="wizard-stage-body">
+                    <div class="grid stock-register-grid">
+                      <div class="ops-input-tile"><label for="stockCode">Código</label><input id="stockCode" autocomplete="off" placeholder="Ex.: MAT-001"></div>
+                      <div class="ops-input-tile stock-span-2"><label for="stockName">Descrição *</label><input id="stockName" required autocomplete="off" placeholder="Nome completo do material"></div>
+                      <div class="ops-input-tile"><label for="stockUnit">Unidade *</label><select id="stockUnit" required><option>Unidade</option><option>Pacote</option><option>Caixa</option><option>Frasco</option><option>Ampola</option><option>Comprimido</option><option>Rolo</option><option>Kit</option><option>Par</option><option>Litro</option><option>Outro</option></select></div>
+                      <div class="ops-input-tile"><label for="stockCategory">Categoria</label><input id="stockCategory" placeholder="Ex.: MATERIAL HOSPITALAR"></div>
+                      <div class="ops-input-tile"><label for="stockLocation">Localização</label><input id="stockLocation" placeholder="Ex.: Prateleira A / Rua 2"></div>
+                      <div class="ops-input-tile"><label for="stockMinimum">Estoque mínimo</label><input id="stockMinimum" type="number" min="0" step="any" value="0"></div>
+                      <div class="ops-input-tile" id="stockInitialQtyWrap"><label for="stockInitialQty">Saldo inicial</label><input id="stockInitialQty" type="number" min="0" step="any" value="0"></div>
+                    </div>
+                  </div>
+                  <div id="stockItemMessage" class="status-msg" role="status"></div>
+                  <div class="ops-stage-footer actions form-actions no-print">
+                    <button type="button" class="quiet" id="stockCancelEditBtn">Limpar</button>
+                    <button type="submit" class="primary ops-btn-wave" id="stockSaveItemBtn">Salvar material</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="bento-card spotlight-card stock-register-aside">
+                <div class="bento-head bento-head--mov">
+                  <span>Pré-visualização & Catálogo</span>
+                  <span class="tag bento-head-pill" id="stockRegisterSummaryPill">0 ativos</span>
+                </div>
+                <div class="bento-content">
+                  <div id="stockRegisterPreviewCard" class="stock-register-preview"></div>
+                  <div id="stockRegisterSummaryBody"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="alerts">
+            <div class="bento-card ops-table-card spotlight-card">
+              <div class="bento-head bento-head--amber">
+                <span>Central de Alertas</span>
+                <div class="ops-head-right no-print">
+                  <div class="ov-segmented is-on-dark" id="stockAlertFilterGroup" role="group" aria-label="Filtrar alertas">
+                    <button type="button" class="ov-seg-btn is-active" data-alert-filter="" aria-pressed="true">Todos</button>
+                    <button type="button" class="ov-seg-btn" data-alert-filter="critical" aria-pressed="false">Críticos</button>
+                    <button type="button" class="ov-seg-btn" data-alert-filter="kanban" aria-pressed="false">Kanban</button>
+                    <button type="button" class="ov-seg-btn" data-alert-filter="fefo" aria-pressed="false">Validade</button>
+                  </div>
+                  <span class="tag bento-head-pill" id="stockAlertsCountPill">0 ativos</span>
+                </div>
+              </div>
+              <div class="bento-content ops-table-body">
+                <div id="stockAlertsList" class="data-grid-shell"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 6: RELATÓRIOS (INTELIGÊNCIA OPERACIONAL POR CATEGORIA · BENTO EMERALD) -->
+        <section id="reports" class="panel layout-ops hidden">
+          <div class="ops-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+            </svg>
+            <div class="hero-copy">
+              <h2 class="ops-hero-title is-display">Relatórios operacionais</h2>
+            </div>
+            <div class="ops-hero-controls no-print">
+              <div class="ops-hub-segmented" role="tablist" aria-label="Categorias de relatório">
+                <button type="button" class="hub-tab-btn active" data-subtab="rep_mov">Movimentações</button>
+                <button type="button" class="hub-tab-btn" data-subtab="rep_loans">Empréstimos</button>
+                <button type="button" class="hub-tab-btn" data-subtab="rep_stock">Estoque</button>
+                <button type="button" class="hub-tab-btn" data-subtab="rep_shift">Plantão</button>
+              </div>
+              <select id="reportsPeriod" class="ops-hero-select" aria-label="Período dos relatórios">
+                <option value="">Todo histórico</option>
+                <option value="today">Hoje</option>
+                <option value="7d">Últimos 7 dias</option>
+                <option value="30d">Últimos 30 dias</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill" data-subtab-panel="rep_mov">
+            <div class="ops-kpi-strip ops-kpi-strip--5 no-print">
+              <div class="ops-kpi-card">
+                <span class="ops-kpi-label">Operações</span>
+                <strong class="ops-kpi-val" id="statItems">0</strong>
+                <span id="statItemsBreakdown" class="ops-kpi-sub"></span>
+              </div>
+              <div class="ops-kpi-card">
+                <span class="ops-kpi-label">Retiradas avulsas</span>
+                <strong class="ops-kpi-val" id="statTotal">0</strong>
+              </div>
+              <button type="button" class="ops-kpi-card is-clickable" data-action="show-pending-withdrawals">
+                <span class="ops-kpi-label">Pendentes no ERP</span>
+                <strong class="ops-kpi-val" id="statPending">0</strong>
+              </button>
+              <button type="button" class="ops-kpi-card is-clickable" data-action="show-open-loans">
+                <span class="ops-kpi-label">Empréstimos abertos</span>
+                <strong class="ops-kpi-val" id="statLoansOpen">0</strong>
+              </button>
+              <div class="ops-kpi-card" id="statLowStockCard">
+                <span class="ops-kpi-label">Abaixo do mínimo</span>
+                <strong class="ops-kpi-val" id="statLowStock">0</strong>
+              </div>
+            </div>
+
+            <div class="report-cols is-analytical ops-bento-fill">
+              <div class="bento-card ops-table-card spotlight-card">
+                <div class="bento-head bento-head--mov">
+                  <span>Evolução Temporal</span>
+                  <span class="tag bento-head-pill">Turnos e dias</span>
+                </div>
+                <div class="bento-content overview-pane-scroll">
+                  <div id="reportTemporalChart"></div>
+                  <div id="reportCadenceMatrix" class="cadence-box"></div>
+                </div>
+              </div>
+              <div class="bento-card ops-table-card spotlight-card">
+                <div class="bento-head bento-head--act">
+                  <span>Proporção por Operação</span>
+                  <span class="tag bento-head-pill">Distribuição</span>
+                </div>
+                <div id="reportDonutChart" class="bento-content overview-pane-scroll"></div>
+              </div>
+              <div class="bento-card ops-table-card spotlight-card">
+                <div class="bento-head bento-head--amber">
+                  <span>Saídas por Setor / Unidade</span>
+                  <span class="tag bento-head-pill">Ranking</span>
+                </div>
+                <div id="sectorBars" class="bento-content overview-pane-scroll"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="rep_loans">
+            <div id="reportLoansBody" class="ops-bento-fill"></div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="rep_stock">
+            <div id="reportStockBody" class="ops-bento-fill"></div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="rep_shift">
+            <div class="bento-card ops-table-card spotlight-card">
+              <div class="bento-head bento-head--mov">
+                <span>Resumo Consolidado para Passagem de Plantão</span>
+                <span class="tag bento-head-pill">Ao vivo</span>
+              </div>
+              <div id="shiftSummary" class="bento-content stage-scroll"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 7: PASSAGEM DE PLANTÃO (5 ETAPAS ASSISTIDAS + BENTO EMERALD) -->
+        <section id="handover" class="panel layout-ops hidden">
+          <div class="ops-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+            </svg>
+            <div class="hero-copy">
+              <div class="ops-hero-kicker">
+                <span class="ops-hero-badge">Continuidade de Turno</span>
+                <span class="ops-hero-step-pill">Assistente Almox Core · 5 etapas</span>
+              </div>
+              <h2 class="ops-hero-title is-display">Passagem de Plantão</h2>
+            </div>
+            <div class="ops-hero-controls no-print">
+              <div class="ops-hub-segmented" role="tablist" aria-label="Seções de passagem">
+                <button type="button" class="hub-tab-btn active" data-subtab="new_handover">Nova passagem</button>
+                <button type="button" class="hub-tab-btn" data-subtab="history_handover">Histórico</button>
+              </div>
+              <button type="button" class="hero-btn-ghost" id="handoverExportBtn">Exportar CSV</button>
+            </div>
+          </div>
+
+          <div class="ops-kpi-strip no-print">
+            <div class="ops-kpi-card"><span class="ops-kpi-label">Registradas</span><strong class="ops-kpi-val" id="handoverTotal">0</strong></div>
+            <div class="ops-kpi-card is-warn"><span class="ops-kpi-label">Aguardando validação</span><strong class="ops-kpi-val" id="handoverPending">0</strong></div>
+            <div class="ops-kpi-card is-ok"><span class="ops-kpi-label">Validadas</span><strong class="ops-kpi-val" id="handoverReceived">0</strong></div>
+            <div class="ops-kpi-card is-err"><span class="ops-kpi-label">Alta prioridade</span><strong class="ops-kpi-val" id="handoverUrgent">0</strong></div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill" data-subtab-panel="new_handover">
+            <div class="bento-card wizard-shell ops-wizard-card spotlight-card" style="flex:1 1 0;min-height:0">
+              <form id="handoverForm" class="wizard-shell" style="flex:1 1 0;min-height:0">
+                <div class="bento-head bento-head--mov">
+                  <span>Transferência de Plantão</span>
+                  <div class="wizard-steps ops-wizard-steps no-print" role="tablist" aria-label="Etapas da passagem">
+                    <button type="button" class="wizard-step-btn is-active" data-step="1" aria-current="step"><span class="step-num">1</span><span>Identificação</span></button>
+                    <button type="button" class="wizard-step-btn" data-step="2" aria-current="false"><span class="step-num">2</span><span>Ocorrências</span></button>
+                    <button type="button" class="wizard-step-btn" data-step="3" aria-current="false"><span class="step-num">3</span><span>Pendências</span></button>
+                    <button type="button" class="wizard-step-btn" data-step="4" aria-current="false"><span class="step-num">4</span><span>Revisão</span></button>
+                    <button type="button" class="wizard-step-btn" data-step="5" aria-current="false"><span class="step-num">5</span><span>Validação</span></button>
+                  </div>
+                </div>
+
+                <div class="ops-wizard-body">
+                  <!-- Etapa 1: Identificação do turno -->
+                  <div class="wizard-stage" data-step="1">
+                    <div class="wizard-stage-body">
+                      <div class="grid ops-form-grid">
+                        <div class="ops-input-tile"><label for="handoverDate">Data *</label><input id="handoverDate" type="date" required></div>
+                        <div class="ops-input-tile">
+                          <label for="handoverShift">Escala / Turno *</label>
+                          <select id="handoverShift" required>
+                            <option value="12x36 Diurno">12x36 Diurno (07h–19h)</option>
+                            <option value="12x36 Noturno">12x36 Noturno (19h–07h)</option>
+                            <option value="Administrativo">Administrativo / Comercial</option>
+                            <option value="Outro">Outro</option>
+                          </select>
+                        </div>
+                        <div class="ops-input-tile"><label for="handoverOutgoing">Quem passa o plantão *</label><input id="handoverOutgoing" list="peopleCatalog" required autocomplete="off" placeholder="Colaborador que entrega"></div>
+                        <div class="ops-input-tile"><label for="handoverIncoming">Quem assume o plantão</label><input id="handoverIncoming" list="peopleCatalog" autocomplete="off" placeholder="Colaborador que recebe (opcional)"></div>
+                        <div class="ops-input-tile"><label for="handoverStart">Início do plantão</label><input id="handoverStart" type="time"></div>
+                        <div class="ops-input-tile"><label for="handoverEnd">Fim do plantão</label><input id="handoverEnd" type="time"></div>
+                      </div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="quiet" id="handoverClearBtn">Limpar</button>
+                      <button type="button" class="primary ops-btn-wave" data-wizard-next="2">Continuar para ocorrências →</button>
+                    </div>
+                  </div>
+
+                  <!-- Etapa 2: Ocorrências e informações operacionais -->
+                  <div class="wizard-stage hidden" data-step="2">
+                    <div class="wizard-summary no-print">
+                      <div class="wizard-summary-text"></div>
+                      <button type="button" class="secondary sm" data-wizard-prev="1">← Alterar turno</button>
+                    </div>
+                    <div class="wizard-stage-body">
+                      <div class="grid ops-form-grid">
+                        <div class="ops-input-tile"><label for="handoverPriority">Prioridade</label><select id="handoverPriority"><option value="Normal">Normal</option><option value="Atenção">Atenção</option><option value="Alta">Alta</option></select></div>
+                        <div class="ops-input-tile"><label for="handoverNotesReceived">Notas fiscais recebidas *</label><input id="handoverNotesReceived" type="number" min="0" step="1" value="0" required></div>
+                        <div class="ops-input-tile full"><label for="handoverOccurrences">Ocorrências e atividades do plantão</label><textarea id="handoverOccurrences" rows="4" placeholder="Fatos relevantes, atendimentos e recebimentos do turno..."></textarea></div>
+                      </div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="secondary" data-wizard-prev="1">← Voltar</button>
+                      <button type="button" class="primary ops-btn-wave" data-wizard-next="3">Pendências e continuidade →</button>
+                    </div>
+                  </div>
+
+                  <!-- Etapa 3: Pendências e continuidade -->
+                  <div class="wizard-stage hidden" data-step="3">
+                    <div class="wizard-stage-body stage-scroll">
+                      <div id="handoverSystemSummary" class="reference-summary mb-sm"></div>
+                      <div class="grid ops-form-grid">
+                        <div class="ops-input-tile full"><label for="handoverPendingTasks">Pendências para o próximo plantão</label><textarea id="handoverPendingTasks" rows="2" placeholder="Itens a acompanhar ou concluir..."></textarea></div>
+                        <div class="ops-input-tile"><label for="handoverStock">Faltas / Reposição de estoque</label><textarea id="handoverStock" rows="2" placeholder="Materiais em falta ou entregas aguardadas..."></textarea></div>
+                        <div class="ops-input-tile"><label for="handoverNotes">Observações adicionais</label><textarea id="handoverNotes" rows="2" placeholder="Outras notas operacionais..."></textarea></div>
+                      </div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="secondary" data-wizard-prev="2">← Voltar</button>
+                      <button type="button" class="primary ops-btn-wave" data-wizard-next="4">Revisar e encaminhar →</button>
+                    </div>
+                  </div>
+
+                  <!-- Etapa 4: Revisão e encaminhamento -->
+                  <div class="wizard-stage hidden" data-step="4">
+                    <div class="wizard-stage-body">
+                      <div id="handoverReviewCard" class="review-card"></div>
+                      <p class="handover-privacy mt-md">Não inclua nomes de pacientes ou números de prontuário.</p>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="secondary" data-wizard-prev="3">← Ajustar pendências</button>
+                      <button type="button" class="primary ops-btn-wave" data-wizard-next="5">Ir para validação →</button>
+                    </div>
+                  </div>
+
+                  <!-- Etapa 5: Validação -->
+                  <div class="wizard-stage hidden" data-step="5">
+                    <div class="wizard-stage-body">
+                      <div class="handover-approval">
+                        <label class="check-inline" for="handoverSupervisorCheck">
+                          <input id="handoverSupervisorCheck" type="checkbox">
+                          Validar como supervisor agora (PIN obrigatório)
+                        </label>
+                        <p class="muted">Requer operador cadastrado com perfil Supervisor. Se não validada agora, ficará registrada como aguardando validação.</p>
+                      </div>
+                    </div>
+                    <div class="ops-stage-footer actions form-actions no-print">
+                      <button type="button" class="secondary" data-wizard-prev="4">← Voltar à revisão</button>
+                      <button type="submit" class="primary ops-btn-wave" id="handoverSaveBtn">Salvar passagem de plantão</button>
+                    </div>
+                  </div>
+
+                  <div id="handoverMessage" class="status-msg ops-inline-toast" role="status"></div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="history_handover">
+            <div class="bento-card ops-table-card spotlight-card">
+              <div class="bento-head bento-head--act">
+                <span>Histórico de Passagens</span>
+                <span class="tag bento-head-pill" id="handoverTableCountPill">0 registros</span>
+              </div>
+              <div class="bento-content ops-table-body">
+                <div class="grid filter-bar no-print">
+                  <div><label for="handoverSearch">Pesquisar</label><input id="handoverSearch" placeholder="Responsável, protocolo ou ocorrência..."></div>
+                  <div><label for="handoverFilter">Validação</label><select id="handoverFilter"><option value="">Todas</option><option value="pending">Aguardando validação</option><option value="validated">Validadas</option></select></div>
+                </div>
+                <div id="handoverRecords" class="data-grid-shell"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 8: USUÁRIOS E SISTEMA (4 AMBIENTES BENTO EMERALD) -->
+        <section id="users" class="panel layout-ops hidden">
+          <div class="ops-hero surface-highlight spotlight-card">
+            <div class="hero-ambient-aura" aria-hidden="true"></div>
+            <div class="hero-micro-dots" aria-hidden="true"></div>
+            <svg class="hero-topo-svg" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M120 150 C 215 95, 310 155, 420 82 C 510 22, 575 45, 650 18" />
+              <path d="M150 165 C 245 112, 340 168, 455 96 C 540 38, 600 62, 665 36" />
+            </svg>
+            <div class="hero-copy">
+              <div class="ops-hero-kicker">
+                <span class="ops-hero-badge">Governança & Segurança</span>
+                <span class="ops-hero-step-pill">RBAC · Auditoria · Backups · PDF</span>
+              </div>
+              <h2 class="ops-hero-title is-display">Usuários e Sistema</h2>
+            </div>
+            <div class="ops-hero-controls no-print">
+              <div class="ops-hub-segmented" role="tablist" aria-label="Seções de usuários e sistema">
+                <button type="button" class="hub-tab-btn active" data-subtab="operators">Operadores</button>
+                <button type="button" class="hub-tab-btn" data-subtab="audit">Auditoria</button>
+                <button type="button" class="hub-tab-btn" data-subtab="backups">Backups</button>
+                <button type="button" class="hub-tab-btn" data-subtab="archive">Arquivamento</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill" data-subtab-panel="operators">
+            <div class="users-control-grid">
+              <div class="bento-card ops-table-card spotlight-card">
+                <div class="bento-head bento-head--mov">
+                  <div>
+                    <span>Operadores Cadastrados</span>
+                    <div id="systemStationInfo" class="muted system-station-meta" style="color:rgba(228,239,232,0.78);font-weight:500"></div>
+                  </div>
+                  <button type="button" class="bento-head-btn no-print" id="openNewOperatorModalBtn">+ Novo operador</button>
+                </div>
+                <div class="bento-content ops-table-body">
+                  <div id="usersMessage" class="status-msg" role="status"></div>
+                  <div id="usersList" class="stage-scroll users-list-wrap"></div>
+                </div>
+              </div>
+
+              <div class="bento-card ops-table-card spotlight-card">
+                <div class="bento-head bento-head--act">
+                  <span>Matriz de Permissões (RBAC)</span>
+                  <span class="tag bento-head-pill">3 perfis</span>
+                </div>
+                <div class="bento-content ops-table-body">
+                  <div id="rbacMatrixContainer" class="stage-scroll rbac-matrix-scroll"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill hidden" data-subtab-panel="audit">
+            <div class="bento-card ops-table-card spotlight-card">
+              <div class="bento-head bento-head--mov">
+                <span>Trilha de Auditoria</span>
+                <div class="ops-head-right no-print">
+                  <div class="ops-hub-segmented" id="auditViewSwitch" role="group" aria-label="Modo de visualização da auditoria" style="padding:2px">
+                    <button type="button" class="hub-tab-btn density-btn active is-active" data-audit-view="table" aria-pressed="true" style="min-height:26px;padding:3px 10px">Tabela</button>
+                    <button type="button" class="hub-tab-btn density-btn" data-audit-view="timeline" aria-pressed="false" style="min-height:26px;padding:3px 10px">Timeline</button>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-content ops-table-body">
+                <div class="filter-bar audit-filters no-print">
+                  <div><label for="auditSearch">Pesquisar</label><input id="auditSearch" placeholder="Protocolo, ação, operador ou detalhes..."></div>
+                  <div><label for="auditOperatorFilter">Operador</label><select id="auditOperatorFilter"><option value="">Todos</option></select></div>
+                  <div><label for="auditActionFilter">Ação</label><select id="auditActionFilter"><option value="">Todas</option></select></div>
+                </div>
+                <div class="data-grid-shell">
+                  <div class="log-table-wrap audit-table-wrap-clean" id="auditTableWrap">
+                    <table class="log-tbl">
+                      <thead>
+                        <tr>
+                          <th>Data/Hora</th>
+                          <th>Operador</th>
+                          <th>Ação</th>
+                          <th>Detalhes</th>
+                        </tr>
+                      </thead>
+                      <tbody id="auditLogBody"></tbody>
+                    </table>
+                  </div>
+                  <div id="auditTimelineWrap" class="audit-timeline-feed hidden"></div>
+                  <div id="auditLogPager"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill layout-settings hidden" data-subtab-panel="backups">
+            <div class="storage-tiers">
+              <div class="bento-card spotlight-card">
+                <div class="bento-head bento-head--mov">
+                  <span>Persistência Local no Navegador</span>
+                  <span class="tag bento-head-pill">Ativo (offline)</span>
+                </div>
+                <div class="bento-content">
+                  <p class="muted">Todos os registros são gravados imediatamente no navegador local (`localStorage`). Exporte JSON para cópia portátil.</p>
+                  <div class="backup-diag-strip">
+                    <span>Integridade local (SHA-256): <code id="backupLiveChecksum" class="backup-diag-hash">Calculando...</code></span>
+                    <button type="button" class="quiet sm no-print" id="verifyShaNowBtn">Verificar agora</button>
+                  </div>
+                  <div class="actions backup-actions no-print mt-md">
+                    <button type="button" class="secondary sm" id="quickBackupBtn">Exportar JSON</button>
+                    <button type="button" class="quiet sm" id="importBackupBtn">Importar (.json)</button>
+                    <input type="file" id="importBackupInput" accept="application/json,.json" hidden>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bento-card spotlight-card">
+                <div class="bento-head bento-head--act">
+                  <span>Base Compartilhada Local (<code>bkps</code>)</span>
+                  <span id="backupFolderAuthorized" class="tag bento-head-pill" role="status" hidden>Pasta autorizada</span>
+                </div>
+                <div class="bento-content">
+                  <p class="muted">Sincroniza os dados locais com o arquivo compartilhado <code>bkps/almox_backup.json</code>.</p>
+                  <div id="backupAlert" class="backup-alert hidden no-print mt-sm">
+                    <span id="backupAlertText"></span>
+                    <button type="button" class="danger sm" id="backupAlertBtn">Baixar JSON</button>
+                  </div>
+                  <p id="autoBackupStatus" class="muted no-print" role="status" hidden></p>
+                  <div class="actions backup-actions no-print mt-md">
+                    <button type="button" class="secondary sm" id="configureBackupFolder" hidden>Autorizar pasta bkps</button>
+                    <button type="button" class="primary sm" id="forceBackupBtn" hidden>Sincronizar bkps</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="bento-card spotlight-card">
+              <div class="bento-head bento-head--amber">
+                <span>Pontos de Restauração (IndexedDB · retenção de até 15)</span>
+              </div>
+              <div class="bento-content">
+                <div id="backupHistoryList" class="overview-pane-scroll backup-history-scroll"></div>
+              </div>
+            </div>
+            <div class="reference-summary">
+              <strong>Nota de arquitetura e segurança (Local-First)</strong>: O controle de acesso por PIN (<code>PBKDF2-SHA256</code> com salt por operador), checksum <code>SHA-256</code> contra corrupção acidental e o armazenamento em <code>localStorage</code> / <code>IndexedDB</code> / pasta <code>bkps</code> operam no navegador sem servidor centralizado. Usuários com acesso direto ao computador ou ferramentas de desenvolvedor podem inspecionar ou alterar dados locais — não equivale a autenticação corporativa com backend.
+            </div>
+          </div>
+
+          <div class="subtab-view ops-subtab-fill layout-settings hidden" data-subtab-panel="archive">
+            <div class="bento-card spotlight-card">
+              <div class="bento-head bento-head--mov">
+                <span>Arquivamento de Comprovantes PDF (OneDrive / SharePoint)</span>
+                <span id="archiveChannelBadge" class="tag bento-head-pill">Pendente</span>
+              </div>
+              <div class="bento-content">
+                <div class="archive-spec-grid">
+                  <div class="archive-spec-tile"><span>Canal de destino</span><strong>OneDrive / SharePoint</strong></div>
+                  <div class="archive-spec-tile"><span>Organização automática</span><strong>módulo / ano / mês</strong></div>
+                  <div class="archive-spec-tile"><span>Independência</span><strong>Separado de bkps</strong></div>
+                </div>
+                <p class="muted">Selecione a pasta “comprovantes” sincronizada pelo OneDrive/SharePoint para gravar PDFs organizados automaticamente por módulo, ano e mês. Essa gravação é independente da sincronização <code>bkps</code>.</p>
+                <p id="receiptArchiveStatus" class="receipt-archive-status" role="status">Verificando pasta autorizada...</p>
+                <div class="actions backup-actions no-print">
+                  <button type="button" class="primary sm" id="configureReceiptFolder">Selecionar / reautorizar pasta</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- BARRA INFERIOR MOBILE / RETRATO -->
+<nav class="bottom-nav no-print" aria-label="Acesso rápido">
+  <button type="button" class="bottom-nav-btn active" data-tab="overview">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    <span>Início</span>
+  </button>
+  <button type="button" class="bottom-nav-btn" data-tab="new">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg>
+    <span>Retirada</span>
+  </button>
+  <button type="button" class="bottom-nav-btn" data-tab="loan_out">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+    <span>Emprést.</span>
+  </button>
+  <button type="button" class="bottom-nav-btn" data-tab="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+    <span>Histórico</span>
+  </button>
+  <button type="button" class="bottom-nav-btn" data-tab="stock">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    <span>Estoque</span>
+  </button>
+</nav>
+
+<!-- GAVETA LATERAL DE DETALHES -->
+<div id="detailDrawerBackdrop" class="detail-drawer-backdrop no-print" hidden aria-hidden="true">
+  <aside class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detailDrawerTitle">
+    <div class="detail-drawer-head">
+      <div style="min-width:0">
+        <h3 id="detailDrawerTitle" class="detail-drawer-title">Detalhes</h3>
+        <div id="detailDrawerSub" class="detail-drawer-sub"></div>
+      </div>
+      <button type="button" class="secondary sm" id="detailDrawerCloseBtn" aria-label="Fechar detalhes">Fechar</button>
+    </div>
+    <div id="detailDrawerBody" class="detail-drawer-body"></div>
+    <div id="detailDrawerFoot" class="detail-drawer-foot"></div>
+  </aside>
+</div>
+
+<!-- MODAL DE CADASTRO DE OPERADOR SOB DEMANDA -->
+<div id="operatorModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="operatorModalTitle">
+  <div class="modal-card">
+    <h3 id="operatorModalTitle">Cadastrar operador</h3>
     <div class="grid">
-      <div>
-        <label for="newUserName">Nome do operador</label>
+      <div class="full">
+        <label for="newUserName">Nome completo *</label>
         <input id="newUserName" placeholder="Ex: João Silva">
       </div>
       <div>
@@ -547,164 +2149,195 @@
         </select>
       </div>
       <div>
-        <label for="newUserPin">PIN de confirmação (4 a 6 dígitos, opcional)</label>
-        <input id="newUserPin" type="password" maxlength="6" placeholder="Ex: 1234">
-      </div>
-      <div style="display:flex;align-items:flex-end">
-        <button type="button" class="primary" id="addUserBtn">Adicionar / Atualizar operador</button>
+        <label for="newUserPin">PIN (4 a 6 dígitos)</label>
+        <input id="newUserPin" type="password" maxlength="6" placeholder="Opcional">
       </div>
     </div>
-    <div id="usersMessage" class="status-msg" role="status"></div>
-
-    <h3>Operadores cadastrados</h3>
-    <div id="usersList"></div>
-
-    <h3>Backups <span id="backupFolderAuthorized" class="tag done" role="status" hidden>Pasta autorizada</span></h3>
-    <div id="backupAlert" class="backup-alert hidden no-print">
-      <span id="backupAlertText"></span>
-      <button type="button" class="danger sm" style="background:#fff;border:1px solid var(--red)" id="backupAlertBtn">Baixar JSON</button>
-    </div>
-
-    <p id="autoBackupStatus" class="muted no-print" role="status" hidden></p>
-
-    <div class="actions backup-actions no-print">
-      <button type="button" class="secondary sm" id="configureBackupFolder" hidden>Autorizar pasta de backup</button>
-      <button type="button" class="primary sm" id="forceBackupBtn" hidden>Gravar em bkps</button>
-      <button type="button" class="secondary sm" id="quickBackupBtn">Baixar JSON</button>
-      <button type="button" class="quiet sm" id="importBackupBtn">Importar Backup (.json)</button>
-      <input type="file" id="importBackupInput" accept="application/json,.json" hidden>
-    </div>
-
-    <h3>Comprovantes em SharePoint / OneDrive</h3>
-    <p class="muted">Selecione a pasta “comprovantes” que já esteja sincronizada pelo OneDrive com a biblioteca privada do SharePoint. O sistema criará as subpastas por módulo, ano e mês e gravará os PDFs novos automaticamente.</p>
-    <p id="receiptArchiveStatus" class="receipt-archive-status" role="status">Verificando pasta autorizada...</p>
-    <div class="actions backup-actions no-print">
-      <button type="button" class="primary sm" id="configureReceiptFolder">Selecionar / reautorizar pasta</button>
-    </div>
-
-    <details id="auditPanel" class="audit-panel">
-      <summary id="auditSummary">Log de auditoria</summary>
-      <p class="muted audit-help">O histórico mantém as últimas 200 atividades agrupadas. Ações repetidas em sequência aparecem consolidadas, sem perder a contagem.</p>
-      <div class="audit-toolbar no-print">
-        <div>
-          <label for="auditSearch">Pesquisar no log</label>
-          <input id="auditSearch" autocomplete="off" placeholder="Operador, ação ou detalhe...">
-        </div>
-        <button type="button" class="secondary sm" id="auditShowMoreBtn" hidden>Carregar mais</button>
-      </div>
-      <div class="log-table-wrap">
-        <table class="log-tbl">
-          <thead>
-            <tr>
-              <th>Data/Hora</th>
-              <th>Operador</th>
-              <th>Ação</th>
-              <th>Detalhes / repetições</th>
-            </tr>
-          </thead>
-          <tbody id="auditLogBody"></tbody>
-        </table>
-        <p id="auditEmptyMessage" class="muted" hidden>Nenhuma atividade encontrada com esse filtro.</p>
-      </div>
-    </details>
-  </section>
-
-  <!-- CADASTRO DE MATERIAIS E MEDICAMENTOS -->
-  <section id="stock" class="panel hidden">
-    <div class="section-title"><div><h2>Cadastro de materiais e medicamentos</h2><p class="muted">Banco de dados dos itens utilizados nos registros. Não controla saldo físico de estoque.</p></div>
-      <div class="actions no-print"><button type="button" class="secondary sm" id="catalogTemplateBtn">Baixar modelo CSV</button><button type="button" class="secondary sm" id="catalogImportBtn">Importar CSV</button><input type="file" id="catalogCsvFile" accept=".csv,text/csv" hidden></div>
-    </div>
-    <div class="stats"><div class="stat"><span>Itens cadastrados</span><strong id="stockTotalItems">0</strong></div><div class="stat"><span>Materiais</span><strong id="catalogMaterialCount">0</strong></div><div class="stat"><span>Medicamentos</span><strong id="catalogMedicationCount">0</strong></div><div class="stat"><span>Importados nesta sessão</span><strong id="catalogImportedCount">0</strong></div></div>
-    <h3 id="stockFormTitle">Cadastrar item</h3>
-    <form id="stockItemForm"><input type="hidden" id="stockItemId"><div class="grid">
-      <div><label for="stockCode">Código / referência</label><input id="stockCode" autocomplete="off" placeholder="Código interno ou código de barras"></div>
-      <div><label for="stockName">Descrição do material / medicamento *</label><input id="stockName" required autocomplete="off" placeholder="Nome do item"></div>
-      <div><label for="stockCategory">Categoria</label><select id="stockCategory"><option value="">Selecione...</option><option>Material</option><option>Medicamento</option><option>Outros</option></select></div>
-      <div><label for="stockUnit">Unidade de medida *</label><select id="stockUnit" required><option>Unidade</option><option>Pacote</option><option>Caixa</option><option>Frasco</option><option>Ampola</option><option>Comprimido</option><option>Rolo</option><option>Kit</option><option>Par</option><option>Litro</option><option>Outro</option></select></div>
-    </div><div class="actions form-actions"><button type="submit" class="primary" id="stockSaveItemBtn">Salvar item</button><button type="button" class="quiet" id="stockCancelEditBtn">Limpar</button></div><div id="stockItemMessage" class="status-msg" role="status"></div></form>
-    <h3>Itens cadastrados</h3><div class="filter-bar"><label for="stockSearch">Pesquisar por nome, código ou categoria</label><input id="stockSearch" autocomplete="off" placeholder="Digite para localizar um material ou medicamento..."></div>
-    <div id="stockItemsList"></div><p class="muted">A importação adiciona os itens novos e ignora duplicados. Os registros já existentes não serão apagados.</p><div id="catalogImportMessage" class="status-msg" role="status"></div>
-  </section>
-
-  <!-- MÓDULO PASSAGEM DE PLANTÃO -->
-  <section id="handover" class="panel hidden">
-    <div class="section-title">
-      <div>
-        <h2>Passagem de Plantão</h2>
-        <p class="muted">Registro objetivo das ocorrências, pendências e notas fiscais do plantão 12x36.</p>
-      </div>
-      <button type="button" class="secondary sm" id="handoverExportBtn">Exportar histórico CSV</button>
-    </div>
-    <div class="stats handover-stats">
-      <div class="stat"><span>Passagens registradas</span><strong id="handoverTotal">0</strong></div>
-      <div class="stat warn"><span>Aguardando validação</span><strong id="handoverPending">0</strong></div>
-      <div class="stat"><span>Validadas pelo supervisor</span><strong id="handoverReceived">0</strong></div>
-      <div class="stat"><span>Alta prioridade pendente</span><strong id="handoverUrgent">0</strong></div>
-    </div>
-    <h3>Nova passagem</h3>
-    <form id="handoverForm">
-      <div class="grid">
-        <div><label for="handoverDate">Data *</label><input id="handoverDate" type="date" required></div>
-        <div><label for="handoverShift">Escala *</label><input id="handoverShift" type="text" value="12x36" readonly required></div>
-        <div><label for="handoverOutgoing">Responsável que está passando *</label><input id="handoverOutgoing" required autocomplete="off" placeholder="Nome do colaborador"></div>
-        <div><label for="handoverStart">Início do plantão</label><input id="handoverStart" type="time"></div>
-        <div><label for="handoverEnd">Fim do plantão</label><input id="handoverEnd" type="time"></div>
-        <div><label for="handoverPriority">Prioridade geral</label><select id="handoverPriority"><option value="Normal">Normal</option><option value="Atenção">Atenção</option><option value="Alta">Alta</option></select></div>
-        <div><label for="handoverNotesReceived">Quantidade de notas fiscais recebidas *</label><input id="handoverNotesReceived" type="number" min="0" step="1" value="0" required></div>
-        <div class="full"><label for="handoverOccurrences">Ocorrências do plantão</label><textarea id="handoverOccurrences" rows="3" placeholder="Registre fatos importantes que aconteceram durante o plantão..."></textarea></div>
-        <div class="full"><label for="handoverPendingTasks">Pendências para o próximo plantão</label><textarea id="handoverPendingTasks" rows="3" placeholder="O que precisa ser acompanhado, resolvido ou concluído?"></textarea></div>
-        <div class="full"><label for="handoverStock">Materiais em falta / reposição / estoque</label><textarea id="handoverStock" rows="2" placeholder="Materiais em falta, entregas aguardadas ou necessidade de reposição..."></textarea></div>
-        <div class="full"><label for="handoverNotes">Observações adicionais</label><textarea id="handoverNotes" rows="2" placeholder="Outras informações operacionais importantes..."></textarea></div>
-        <div class="full handover-approval">
-          <label class="check-inline" for="handoverSupervisorCheck">
-            <input id="handoverSupervisorCheck" type="checkbox">
-            Passagem conferida e validada pelo supervisor
-          </label>
-          <p class="muted">Marque somente após a conferência do líder do setor. Antes de validar, o supervisor deve selecionar seu próprio usuário em “Operador ativo”, no topo do sistema. O PIN será solicitado quando estiver cadastrado.</p>
-        </div>
-      </div>
-      <p class="muted handover-privacy">Não registre nomes de pacientes, prontuários ou dados pessoais/sensíveis. Utilize somente informações operacionais do almoxarifado.</p>
-      <div class="actions form-actions">
-        <button type="submit" class="primary" id="handoverSaveBtn">Salvar passagem de plantão</button>
-        <button type="button" class="quiet" id="handoverClearBtn">Limpar formulário</button>
-      </div>
-      <div id="handoverMessage" class="status-msg" role="status"></div>
-    </form>
-    <h3>Histórico de passagens</h3>
-    <div class="grid filter-bar">
-      <div><label for="handoverSearch">Pesquisar</label><input id="handoverSearch" placeholder="Responsável, protocolo, ocorrência ou pendência..."></div>
-      <div><label for="handoverFilter">Situação da validação</label><select id="handoverFilter"><option value="">Todas</option><option value="pending">Aguardando validação</option><option value="validated">Validadas pelo supervisor</option></select></div>
-    </div>
-    <div id="handoverRecords"></div>
-  </section>
-
-</main>
-
-<!-- MODAL DE PIN -->
-<div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
-  <div class="modal-card">
-    <h3 id="pinModalTitle">Validação de PIN</h3>
-    <p id="pinModalDesc" class="muted" style="margin-bottom:12px">Digite o PIN do operador para confirmar.</p>
-    <div style="margin-bottom:10px">
-      <label for="pinModalOperator">Operador</label>
-      <select id="pinModalOperator"></select>
-    </div>
-    <div>
-      <label for="pinModalInput">PIN</label>
-      <input id="pinModalInput" type="password" maxlength="6" class="pin-input" placeholder="••••">
-    </div>
-    <div id="pinModalError" class="status-msg err" style="margin-top:10px"></div>
-    <div class="actions" style="justify-content:flex-end">
-      <button type="button" class="secondary sm" id="pinModalCancel">Cancelar</button>
-      <button type="button" class="primary sm" id="pinModalConfirm">Confirmar</button>
+    <div id="operatorModalError" class="status-msg" role="alert"></div>
+    <div class="sync-modal-actions">
+      <button type="button" class="quiet" id="operatorModalCancelBtn">Cancelar</button>
+      <button type="button" class="primary" id="addUserBtn">Salvar operador</button>
     </div>
   </div>
 </div>
 
-<div id="printVoucherArea" aria-hidden="true"></div>
-<footer>
-  <div class="footer-credits"><strong>Unimed Litoral</strong><span>Desenvolvido por Alex Sandro</span></div>
-  <div>Almox Hospitalar v4.4 · Dados salvos localmente no navegador</div>
-</footer>
+<!-- MODAL DE DEVOLUÇÃO DEDICADA DE EMPRÉSTIMO -->
+<div id="loanReturnModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="loanReturnModalTitle">
+  <div class="modal-card" style="max-width:580px">
+    <h3 id="loanReturnModalTitle">Registrar devolução de empréstimo</h3>
+    <div id="loanReturnModalMeta" class="reference-summary" style="margin-bottom:12px"></div>
+    <div class="grid" style="margin-bottom:10px">
+      <div><label for="loanReturnOriginInput">Entregue por / Origem *</label><input id="loanReturnOriginInput" autocomplete="off"></div>
+      <div><label for="loanReturnReceiverInput">Recebido no almoxarifado *</label><input id="loanReturnReceiverInput" autocomplete="off"></div>
+    </div>
+    <div id="loanReturnItemsBox" style="display:grid;gap:8px;max-height:220px;overflow-y:auto"></div>
+    <div style="margin-top:10px">
+      <label for="loanReturnNotesInput">Observações da devolução (opcional)</label>
+      <input id="loanReturnNotesInput" placeholder="Ex: Conferido na entrega...">
+    </div>
+    <div id="loanReturnModalError" class="status-msg" role="alert"></div>
+    <div class="sync-modal-actions">
+      <button type="button" class="quiet" id="loanReturnModalCancel">Cancelar</button>
+      <button type="button" class="primary" id="loanReturnModalConfirm">Confirmar devolução</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE SINCRONIZAÇÃO -->
+<div id="backupSyncModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="backupSyncModalTitle">
+  <div class="modal-card sync-modal-card">
+    <div class="sync-modal-head">
+      <div class="sync-modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div>
+        <h3 id="backupSyncModalTitle">Ativar sincronização automática</h3>
+        <p class="sync-modal-sub">Base compartilhada do almoxarifado</p>
+      </div>
+    </div>
+    <p id="backupSyncModalDesc" class="sync-modal-body">Selecione a pasta "bkps" ao lado do index.html para manter seus registros sincronizados com as demais máquinas.</p>
+    <div class="sync-modal-file">
+      <span>Arquivo compartilhado</span>
+      <code>bkps/almox_backup.json</code>
+    </div>
+    <div id="backupSyncModalError" class="status-msg" role="alert"></div>
+    <div class="sync-modal-actions">
+      <button type="button" class="quiet" id="backupSyncModalDismiss">Agora não</button>
+      <button type="button" class="primary" id="backupSyncModalAccept">Aceitar e sincronizar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE RESTAURAÇÃO GUIADA (BACKUP INTELLIGENCE) -->
+<div id="backupRestoreModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="backupRestoreModalTitle">
+  <div class="modal-card" style="max-width:620px">
+    <h3 id="backupRestoreModalTitle">Restauração guiada de backup</h3>
+    <div id="backupRestoreMeta" class="reference-summary" style="margin-bottom:10px"></div>
+    <div id="backupRestoreCompare" style="margin-bottom:10px"></div>
+    <div class="handover-approval" style="margin-bottom:10px">
+      <label class="check-inline" for="backupPreventiveCheck">
+        <input type="checkbox" id="backupPreventiveCheck" checked disabled>
+        <span>Criar snapshot preventivo automático em IndexedDB antes de substituir a base (obrigatório)</span>
+      </label>
+      <label class="check-inline" for="backupRestorePreventiveDownload" style="margin-top:4px">
+        <input type="checkbox" id="backupRestorePreventiveDownload">
+        <span>Também baixar arquivo .json preventivo antes de restaurar</span>
+      </label>
+    </div>
+    <div id="backupRestoreError" class="status-msg" role="alert"></div>
+    <div class="sync-modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="backupRestorePreExportBtn">Baixar base atual antes</button>
+      <div class="actions" style="margin:0">
+        <button type="button" class="quiet" id="backupRestoreCancelBtn">Cancelar</button>
+        <button type="button" class="primary" id="backupRestoreConfirmBtn">Confirmar com Supervisor</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE ESCOLHA DE VIAS DE IMPRESSÃO -->
+<div id="printCopiesModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="printCopiesModalTitle">
+  <div class="modal-card print-copies-card">
+    <div class="print-copies-head">
+      <h3 id="printCopiesModalTitle">Imprimir comprovante</h3>
+      <p class="muted">Escolha quantas vias deseja gerar na impressão:</p>
+    </div>
+    <div class="print-copies-options">
+      <button type="button" class="print-copy-choice" data-print-copies="1">
+        <strong>1 via</strong>
+        <span>Via única do almoxarifado</span>
+      </button>
+      <button type="button" class="print-copy-choice" data-print-copies="2">
+        <strong>2 vias (A4)</strong>
+        <span>Almoxarifado + Via do setor com corte</span>
+      </button>
+    </div>
+    <div class="sync-modal-actions">
+      <button type="button" class="quiet" id="printCopiesCancelBtn">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE IMPORTAÇÃO / SINCRONIZAÇÃO KANBAN (.JSON) -->
+<div id="kanbanImportModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="kanbanImportModalTitle">
+  <div class="modal-card" style="max-width:620px">
+    <h3 id="kanbanImportModalTitle">Sincronizar Estoque via Kanban (.json)</h3>
+    <p class="muted" style="margin-bottom:10px">Envie um ou mais arquivos <code>.json</code> exportados do Kanban (<code>Compras/Kanban/Index</code>) ou cole abaixo uma ou várias páginas JSON seguidas.</p>
+    <div id="kanbanExtensionNote" class="reference-summary hidden" style="margin-bottom:10px"></div>
+    <div class="actions" style="margin-bottom:10px">
+      <button type="button" class="primary sm hidden" id="kanbanExtensionSyncBtn">Sincronizar pela extensão (1 clique)</button>
+      <button type="button" class="secondary sm" id="kanbanImportFileBtn">Selecionar arquivo(s) .json</button>
+      <input type="file" id="kanbanImportFileInput" accept="application/json,.json" multiple hidden>
+      <span id="kanbanImportFileLabel" class="muted">Nenhum arquivo selecionado</span>
+    </div>
+    <label for="kanbanJsonTextarea">Ou cole o(s) JSON(s) do Kanban aqui (aceita várias páginas seguidas)</label>
+    <textarea id="kanbanJsonTextarea" rows="6" placeholder='{"component":"Compras/Kanban/Index","props":{"colunas":[...]}}'></textarea>
+    <details class="mt-sm" style="font-size:0.78rem">
+      <summary style="cursor:pointer;font-weight:650;color:var(--institutional)">Como juntar todas as páginas (ex.: 1 a 37) em um único arquivo automático</summary>
+      <p class="muted mt-xs">Na aba do Kanban (já logado), abra o <b>Console</b> do DevTools (<kbd>F12</kbd> → <b>Console</b>) e execute o script abaixo. Ele percorre da página 1 até a última e baixa um único <code>kanban_estoque.json</code>:</p>
+      <div class="actions" style="margin:6px 0 4px">
+        <button type="button" class="secondary sm" id="kanbanCopyCollectorBtn">Copiar script coletor</button>
+      </div>
+      <pre id="kanbanCollectorSnippet" style="margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--surface-soft);border:1px solid var(--border);overflow-x:auto;font-size:0.72rem;user-select:all"></pre>
+    </details>
+    <div id="kanbanImportStatus" class="status-msg" role="status"></div>
+    <div class="sync-modal-actions">
+      <button type="button" class="quiet" id="kanbanImportCancelBtn">Cancelar</button>
+      <button type="button" class="primary" id="kanbanImportConfirmBtn">Sincronizar estoque</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE VINCULAÇÃO DE REQUISIÇÃO ERP -->
+<div id="erpReqModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="erpReqModalTitle">
+  <div class="modal-card">
+    <h3 id="erpReqModalTitle">Vincular Requisição ERP</h3>
+    <div id="erpReqModalMeta" class="reference-summary mb-sm"></div>
+    <label for="erpReqModalInput">Número da requisição / lançamento no ERP</label>
+    <input id="erpReqModalInput" autocomplete="off" placeholder="Ex: REQ-2026-0412 (deixe vazio para limpar)">
+    <p class="muted mt-xs">Ao informar um número válido, a retirada é marcada automaticamente como <b>Lançado no sistema</b>.</p>
+    <div class="sync-modal-actions">
+      <button type="button" class="quiet" id="erpReqModalCancelBtn">Cancelar</button>
+      <button type="button" class="primary" id="erpReqModalConfirmBtn">Salvar requisição</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE PIN -->
+<div id="pinModal" class="modal-backdrop hidden no-print">
+  <div class="modal-card">
+    <h3 id="pinModalTitle">Confirmação por PIN</h3>
+    <p class="muted" id="pinModalDesc" style="margin-bottom:12px">Confirme sua identidade operacional.</p>
+    <label for="pinModalOperator">Operador</label>
+    <select id="pinModalOperator"></select>
+    <label for="pinModalInput" style="margin-top:10px">PIN operacional</label>
+    <input id="pinModalInput" type="password" inputmode="numeric" maxlength="6" class="pin-input" placeholder="••••">
+    <div id="pinModalError" class="status-msg err" role="alert"></div>
+    <div class="sync-modal-actions">
+      <button type="button" class="secondary" id="pinModalCancel">Cancelar</button>
+      <button type="button" class="primary" id="pinModalConfirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMMAND PALETTE (CTRL + K) -->
+<div id="commandPaletteBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="Pesquisa global e atalhos" aria-hidden="true">
+  <div class="modal-card palette-card">
+    <div class="palette-input-wrap">
+      <input id="commandPaletteInput" type="search" autocomplete="off" placeholder="Buscar material, protocolo, setor, pendência ou ação..." aria-label="Pesquisar no sistema">
+      <button type="button" class="quiet sm" id="commandPaletteCloseBtn">Esc</button>
+    </div>
+    <div id="commandPaletteResults" class="palette-results" role="listbox"></div>
+  </div>
+</div>
+
+<!-- FEEDBACK TOAST -->
+<div class="toast-layer no-print" aria-live="polite" aria-atomic="true">
+  <div id="appToast" class="app-toast" hidden></div>
+</div>
+
+<!-- ÁREA DE IMPRESSÃO -->
+<div id="printVoucherArea"></div>
+
 </body>
 </html>

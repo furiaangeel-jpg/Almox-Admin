@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Almox Kanban Sync",
+  "version": "1.0.0",
+  "description": "Coleta automaticamente todas as páginas do Kanban de Compras na sessão aberta e sincroniza com o Almox-Admin em 1 clique.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*",
+    "file:///*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Almox Kanban Sync",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*",
+        "file:///*"
+      ],
+      "js": [
+        "bridge-almox.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
