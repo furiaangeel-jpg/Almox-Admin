@@ -31,17 +31,35 @@ const LoginGate = (() => {
     updateLoginModeForSelected();
   }
 
+  function populateRecoveryTargets(preferLoginSelection = false) {
+    const select = $('loginRecoveryTarget');
+    if (!select) return;
+
+    const activeUsers = (db.users || []).filter(u => u && u.active !== false);
+    const loginName = $('loginOperatorSelect')?.value || '';
+    const current = select.value;
+    const selected = preferLoginSelection && activeUsers.some(u => u.name === loginName)
+      ? loginName
+      : activeUsers.some(u => u.name === current) ? current
+      : activeUsers.some(u => u.name === loginName) ? loginName : '';
+
+    select.innerHTML = '<option value="">Selecione o operador</option>' + activeUsers.map(u => {
+      const status = (u.hasPin || u.pinHash || u.pin) ? 'PIN configurado' : 'Primeiro acesso';
+      return `<option value="${escapeHtml(u.name)}" ${u.name === selected ? 'selected' : ''}>${escapeHtml(u.name)} · ${escapeHtml(u.role)} · ${status}</option>`;
+    }).join('');
+  }
+
   function populateRecoverySupervisors() {
     const select = $('loginRecoverySupervisor');
     if (!select) return;
 
-    const targetName = $('loginOperatorSelect')?.value || '';
+    const targetName = $('loginRecoveryTarget')?.value || '';
     const current = select.value;
     const supervisors = (db.users || []).filter(u =>
       u && u.active !== false &&
       u.role === 'Supervisor' &&
       u.name !== targetName &&
-      Boolean(u.hasPin || u.pinHash)
+      Boolean(u.hasPin || u.pinHash || u.pin)
     );
 
     select.innerHTML = supervisors.length
@@ -84,6 +102,7 @@ const LoginGate = (() => {
         $('loginOperatorSelect')?.focus();
         return;
       }
+      populateRecoveryTargets(true);
       populateRecoverySupervisors();
       panel.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
@@ -96,7 +115,7 @@ const LoginGate = (() => {
   async function handlePinRecoverySubmit() {
     if (recoveryInFlight) return;
 
-    const targetName = $('loginOperatorSelect')?.value || '';
+    const targetName = $('loginRecoveryTarget')?.value || '';
     const supervisorName = $('loginRecoverySupervisor')?.value || '';
     const supervisorPin = $('loginRecoverySupervisorPin')?.value || '';
     const newPin = $('loginRecoveryNewPin')?.value || '';
@@ -124,7 +143,10 @@ const LoginGate = (() => {
         return;
       }
 
-      showMsg(message, `PIN de ${result.user.name} redefinido e registrado na auditoria. Agora entre com o novo PIN.`, 'ok');
+      const loginOperator = $('loginOperatorSelect');
+      if (loginOperator) loginOperator.value = result.user.name;
+      updateLoginModeForSelected();
+      showMsg(message, `PIN de ${result.user.name} definido/redefinido e registrado na auditoria. Agora entre com o novo PIN.`, 'ok');
       if ($('loginRecoverySupervisorPin')) $('loginRecoverySupervisorPin').value = '';
       if ($('loginRecoveryNewPin')) $('loginRecoveryNewPin').value = '';
       if ($('loginRecoveryConfirmPin')) $('loginRecoveryConfirmPin').value = '';
@@ -135,7 +157,7 @@ const LoginGate = (() => {
     } finally {
       recoveryInFlight = false;
       populateRecoverySupervisors();
-      if (submit) submit.disabled = !($('loginRecoverySupervisor')?.value);
+      if (submit) submit.disabled = !($('loginRecoverySupervisor')?.value) || !($('loginRecoveryTarget')?.value);
     }
   }
 
@@ -169,9 +191,11 @@ const LoginGate = (() => {
 
     const recoveryTrigger = $('loginForgotPinBtn');
     if (recoveryTrigger) {
-      recoveryTrigger.hidden = !user || needsSetup;
-      if (!user || needsSetup) closePinRecoveryPanel();
+      recoveryTrigger.hidden = !user;
+      recoveryTrigger.textContent = needsSetup ? 'Definir PIN com Supervisor' : 'Esqueci meu PIN';
+      if (!user) closePinRecoveryPanel();
     }
+    if (!$('loginPinRecoveryPanel')?.hidden) populateRecoveryTargets(true);
     populateRecoverySupervisors();
   }
 
@@ -347,6 +371,10 @@ const LoginGate = (() => {
     $('loginForm')?.addEventListener('submit', handleLoginSubmit);
     $('loginTogglePinBtn')?.addEventListener('click', togglePinVisibility);
     $('loginForgotPinBtn')?.addEventListener('click', togglePinRecoveryPanel);
+    $('loginRecoveryTarget')?.addEventListener('change', () => {
+      clearMsg($('loginRecoveryMessage'));
+      populateRecoverySupervisors();
+    });
     $('loginRecoveryCancelBtn')?.addEventListener('click', () => closePinRecoveryPanel());
     $('loginRecoverySubmitBtn')?.addEventListener('click', handlePinRecoverySubmit);
 
