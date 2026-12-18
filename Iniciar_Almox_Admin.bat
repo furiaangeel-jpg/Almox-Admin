@@ -6,31 +6,47 @@ title Almox-Admin - Inicializador
 set "APP_DIR=%~dp0"
 set "PYTHON="
 
-REM 1) Procura um Python 3.10+ ja instalado
-where py >nul 2>nul
-if not errorlevel 1 (
-  py -3 --version >nul 2>nul
-  if not errorlevel 1 set "PYTHON=py -3"
-)
+REM Procura o launcher Python e valida a versao e o Tkinter.
+set "CANDIDATE=py -3"
+call :TEST_PYTHON
+
+REM Procura o comando python no PATH, ignorando o alias da Microsoft Store.
 if not defined PYTHON (
-  where python >nul 2>nul
-  if not errorlevel 1 (
-    python --version 2>&1 | findstr /R "Python 3\.1[0-9] Python 3\.[2-9][0-9]" >nul
-    if not errorlevel 1 set "PYTHON=python"
-  )
+  set "CANDIDATE=python"
+  call :TEST_PYTHON
 )
 
-REM 2) Se nao existir, tenta instalar Python oficial por usuario via WinGet
+REM Procura instalacoes comuns do Python para o usuario e para o computador.
+if not defined PYTHON if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
+  set "CANDIDATE="%LOCALAPPDATA%\Programs\Python\Python312\python.exe""
+  call :TEST_PYTHON
+)
+if not defined PYTHON if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" (
+  set "CANDIDATE="%LOCALAPPDATA%\Programs\Python\Python311\python.exe""
+  call :TEST_PYTHON
+)
+if not defined PYTHON if exist "%ProgramFiles%\Python312\python.exe" (
+  set "CANDIDATE="%ProgramFiles%\Python312\python.exe""
+  call :TEST_PYTHON
+)
+if not defined PYTHON if exist "C:\Python312\python.exe" (
+  set "CANDIDATE="C:\Python312\python.exe""
+  call :TEST_PYTHON
+)
+
+REM Se nao encontrar, tenta instalar a distribuicao oficial pelo WinGet.
 if not defined PYTHON (
-  echo Python nao encontrado. Tentando instalar Python 3.12 pelo WinGet...
+  echo Python 3.10+ nao encontrado. Tentando instalar Python 3.12...
   where winget >nul 2>nul
   if errorlevel 1 goto MANUAL_INSTALL
   winget install --id Python.Python.3.12 --exact --scope user --silent --accept-package-agreements --accept-source-agreements
   if errorlevel 1 goto MANUAL_INSTALL
-  if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set "PYTHON=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
-  if not defined PYTHON (
-    where py >nul 2>nul
-    if not errorlevel 1 set "PYTHON=py -3"
+
+  set "CANDIDATE="py -3""
+  call :TEST_PYTHON
+  if not defined PYTHON if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
+    set "CANDIDATE="%LOCALAPPDATA%\Programs\Python\Python312\python.exe""
+    call :TEST_PYTHON
   )
 )
 if not defined PYTHON goto MANUAL_INSTALL
@@ -41,17 +57,24 @@ cd /d "%APP_DIR%"
 %PYTHON% "%APP_DIR%python_app\desktop.py"
 if errorlevel 1 (
   echo.
-  echo O inicializador encontrou um erro. Confira se Python 3.10+ esta instalado.
+  echo O Almox-Admin encontrou um erro ao iniciar.
+  echo Verifique a instalacao do Python e tente novamente.
   pause
 )
 exit /b
 
+:TEST_PYTHON
+% CANDIDATE% -c "import sys, tkinter; raise SystemExit(0 if sys.version_info >= (3,10) else 1)" >nul 2>nul
+if not errorlevel 1 set "PYTHON=%CANDIDATE%"
+exit /b
+
 :MANUAL_INSTALL
 echo.
-echo Nao foi possivel localizar ou instalar Python automaticamente.
-echo Abra o instalador oficial:
+echo Nao foi possivel localizar um Python 3.10+ funcional com Tkinter.
+echo Instale o Python 3.12 pelo site oficial:
 echo https://www.python.org/downloads/windows/
-echo Marque "Add python.exe to PATH" durante a instalacao.
-echo Depois execute este arquivo novamente.
+echo Durante a instalacao, marque "Add python.exe to PATH".
+echo Depois feche esta janela e execute Iniciar_Almox_Admin.bat novamente.
+echo.
 pause
 exit /b 1
