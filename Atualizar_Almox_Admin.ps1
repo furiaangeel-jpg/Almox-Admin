@@ -11,7 +11,7 @@ $zipPath = Join-Path $tempRoot 'source.zip'
 $extractPath = Join-Path $tempRoot 'source'
 $targets = @('index.html', 'src', 'assets\css', 'assets\img')
 
-function Show-Notice([string]$message, [string]$title, [System.Windows.Forms.MessageBoxIcon]$icon) {
+function Show-Notice([string]$message, [string]$title, $icon) {
     [System.Windows.Forms.MessageBox]::Show($message, $title, [System.Windows.Forms.MessageBoxButtons]::OK, $icon) | Out-Null
 }
 
