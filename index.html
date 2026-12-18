@@ -18,7 +18,7 @@
 <script defer src="src/core/validation.js?v=20261204-89"></script>
 <script defer src="src/data/persistence.js?v=20261202-40"></script>
 <script defer src="src/data/storage.js?v=20261204-89"></script>
-<script defer src="src/core/security.js?v=20261218-1"></script>
+<script defer src="src/core/security.js?v=20261218-2"></script>
 <script defer src="src/data/drafts.js?v=20261202-40"></script>
 <script defer src="src/core/almoxCore.js?v=20261202-54"></script>
 <script defer src="src/ui/icons.js?v=20261202-72"></script>
@@ -28,7 +28,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <script defer src="src/data/receipts.js?v=20261202-60"></script>
 <script defer src="src/features/reports.js?v=20261204-98"></script>
-<script defer src="src/ui/loginGate.js?v=20261218-2"></script>
+<script defer src="src/ui/loginGate.js?v=20261218-3"></script>
 <script defer src="src/features/operators.js?v=20261204-88"></script>
 <script defer src="src/features/stock.js?v=20261204-98"></script>
 <script defer src="src/features/withdrawals.js?v=20261204-96"></script>
@@ -120,36 +120,28 @@
       <button type="button" class="login-recovery-trigger" id="loginForgotPinBtn" aria-expanded="false" aria-controls="loginPinRecoveryPanel" hidden>Esqueci meu PIN</button>
     </form>
 
-    <section id="loginPinRecoveryPanel" class="login-recovery-panel" aria-label="Redefinição de PIN com Supervisor" hidden>
+    <section id="loginPinRecoveryPanel" class="login-recovery-panel" aria-label="Redefinição local de PIN" hidden>
       <div>
-        <strong>Redefinição assistida</strong>
-        <p class="login-recovery-note">Escolha qualquer conta ativa que terá o PIN definido ou redefinido. Um Supervisor diferente deverá validar o próprio PIN para autorizar.</p>
+        <strong>Redefinição local</strong>
+        <p class="login-recovery-note">Selecione a conta ativa, cadastre um novo PIN e confirme. Não é solicitada validação de Supervisor. Qualquer pessoa com acesso a esta estação poderá redefinir o PIN de uma conta ativa.</p>
       </div>
       <div class="login-field">
         <label for="loginRecoveryTarget">Operador que terá o PIN redefinido</label>
         <select id="loginRecoveryTarget"></select>
       </div>
       <div class="login-field">
-        <label for="loginRecoverySupervisor">Supervisor autorizador</label>
-        <select id="loginRecoverySupervisor"></select>
-      </div>
-      <div class="login-field">
-        <label for="loginRecoverySupervisorPin">PIN do Supervisor</label>
-        <input id="loginRecoverySupervisorPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN do Supervisor">
-      </div>
-      <div class="login-field">
-        <label for="loginRecoveryNewPin">Novo PIN do operador</label>
-        <input id="loginRecoveryNewPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="4 a 6 números">
+        <label for="loginRecoveryNewPin">Novo PIN (4 a 6 números)</label>
+        <input id="loginRecoveryNewPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Digite o novo PIN">
       </div>
       <div class="login-field">
         <label for="loginRecoveryConfirmPin">Confirmar novo PIN</label>
         <input id="loginRecoveryConfirmPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Repita o novo PIN">
       </div>
-      <p id="loginRecoveryHint" class="login-recovery-note" aria-live="polite"></p>
+      <p id="loginRecoveryHint" class="login-recovery-note" aria-live="polite">A alteração será registrada na auditoria, identificada como recuperação local sem autenticação adicional.</p>
       <div id="loginRecoveryMessage" class="status-msg login-error" role="status" aria-live="polite"></div>
       <div class="login-recovery-actions">
         <button type="button" class="secondary sm" id="loginRecoveryCancelBtn">Cancelar</button>
-        <button type="button" class="primary sm" id="loginRecoverySubmitBtn">Autorizar e redefinir</button>
+        <button type="button" class="primary sm" id="loginRecoverySubmitBtn">Salvar novo PIN</button>
       </div>
     </section>
   </div>
