@@ -1,32 +1,24 @@
 @echo off
 setlocal
 chcp 65001 >nul
-set PYTHONUTF8=1
-cd /d "%~dp0.."
 
-echo.
-echo ================================================
-echo    ALMOX-ADMIN - VERSAO PYTHON / SQLITE
-echo ================================================
-echo.
-
-where py >nul 2>nul
-if %errorlevel%==0 (
-    py -3 python_app\server.py
-    if not errorlevel 1 goto :end
+if exist "%~dp0AlmoxAdmin.exe" (
+    start "" "%~dp0AlmoxAdmin.exe"
+    exit /b 0
 )
-
-where python >nul 2>nul
-if %errorlevel%==0 (
-    python python_app\server.py
-    if not errorlevel 1 goto :end
+if exist "%~dp0..\AlmoxAdmin.exe" (
+    start "" "%~dp0..\AlmoxAdmin.exe"
+    exit /b 0
 )
 
 echo.
-echo Python 3 nao foi encontrado neste computador.
-echo Instale Python 3.10 ou superior e marque "Add Python to PATH".
-echo Nenhum dado foi apagado ou alterado.
+echo ALMOX-ADMIN - INICIALIZADOR
+echo.
+echo O executavel AlmoxAdmin.exe nao esta nesta pasta.
+echo Baixe o executavel Windows na secao Releases:
+echo https://github.com/furiaangeel-jpg/Almox-Admin/releases
+echo.
+echo Esta versao executavel ja inclui Python e nao exige instalacao.
+echo O arquivo .bat e apenas um atalho para o executavel.
 pause
-
-:end
 endlocal

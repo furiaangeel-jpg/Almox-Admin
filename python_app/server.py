@@ -14,8 +14,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 APP_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = APP_DIR.parent
-DATA_DIR = Path(os.environ.get("ALMOX_DATA_DIR", str(APP_DIR / "data"))).expanduser().resolve()
+FROZEN = bool(getattr(sys, "frozen", False))
+PROJECT_ROOT = Path(getattr(sys, "_MEIPASS", APP_DIR.parent)).resolve()
+if FROZEN:
+    LOCAL_APPDATA = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
+    DEFAULT_DATA_DIR = LOCAL_APPDATA / "Almox-Admin" / "data"
+else:
+    DEFAULT_DATA_DIR = APP_DIR / "data"
+DATA_DIR = Path(os.environ.get("ALMOX_DATA_DIR", str(DEFAULT_DATA_DIR))).expanduser().resolve()
 DB_PATH = DATA_DIR / "almoxarifado.sqlite3"
 HOST = os.environ.get("ALMOX_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ALMOX_PORT", "8765"))
@@ -464,10 +470,16 @@ class AlmoxHandler(SimpleHTTPRequestHandler):
             self._error(exc)
 
 
-def main():
+
+def create_server():
     init_database()
-    server = ThreadingHTTPServer((HOST, PORT), AlmoxHandler)
-    server.daemon_threads = True
+    instance = ThreadingHTTPServer((HOST, PORT), AlmoxHandler)
+    instance.daemon_threads = True
+    return instance
+
+
+def main():
+    instance = create_server()
     url = "http://" + HOST + ":" + str(PORT) + "/"
     print("=" * 58)
     print(" ALMOX-ADMIN — PYTHON / SQLITE")
@@ -479,11 +491,11 @@ def main():
     print("=" * 58)
     try:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
-        server.serve_forever()
+        instance.serve_forever()
     except KeyboardInterrupt:
         print("\nEncerrando servidor...")
     finally:
-        server.server_close()
+        instance.server_close()
 
 
 if __name__ == "__main__":
