@@ -308,16 +308,13 @@ const AuthService = (() => {
 
     const target = findActiveUser(targetOperatorName);
     if (!target) return { ok: false, error: 'Operador selecionado inválido ou inativo.' };
-    if (!target.hasPin && !target.pinHash && !target.pin) {
-      return { ok: false, error: 'Esta conta ainda está no primeiro acesso. Selecione-a na tela de login e defina o PIN inicial.' };
-    }
     if (target.name === supervisorName) {
       return { ok: false, error: 'O Supervisor autorizador precisa ser diferente do operador que terá o PIN redefinido.' };
     }
 
     const cleanPin = String(newPin || '').trim();
     const cleanConfirm = String(confirmPin || '').trim();
-    if (!/^\\d{4,6}$/.test(cleanPin)) {
+    if (!/^\d{4,6}$/.test(cleanPin)) {
       return { ok: false, error: 'O novo PIN deve conter de 4 a 6 números.' };
     }
     if (cleanPin !== cleanConfirm) {
@@ -352,7 +349,7 @@ const AuthService = (() => {
 
       addAudit(
         'Redefinição de PIN',
-        `PIN de ${target.name} redefinido mediante autorização do Supervisor ${authorization.user.name}.`,
+        `PIN de ${target.name} definido ou redefinido mediante autorização do Supervisor ${authorization.user.name}.`,
         authorization.user.name
       );
       saveDb({ silentSync: true });
