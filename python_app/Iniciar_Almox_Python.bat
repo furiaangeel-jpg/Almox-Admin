@@ -1,24 +1,15 @@
 @echo off
 setlocal
 chcp 65001 >nul
+title Almox-Admin - Inicializador
 
-if exist "%~dp0AlmoxAdmin.exe" (
-    start "" "%~dp0AlmoxAdmin.exe"
-    exit /b 0
-)
-if exist "%~dp0..\AlmoxAdmin.exe" (
-    start "" "%~dp0..\AlmoxAdmin.exe"
-    exit /b 0
+REM Encaminha para o inicializador portatil na raiz do projeto.
+if exist "%~dp0..\Iniciar_Almox_Admin.bat" (
+  call "%~dp0..\Iniciar_Almox_Admin.bat"
+  exit /b %errorlevel%
 )
 
-echo.
-echo ALMOX-ADMIN - INICIALIZADOR
-echo.
-echo O executavel AlmoxAdmin.exe nao esta nesta pasta.
-echo Baixe o executavel Windows na secao Releases:
-echo https://github.com/furiaangeel-jpg/Almox-Admin/releases
-echo.
-echo Esta versao executavel ja inclui Python e nao exige instalacao.
-echo O arquivo .bat e apenas um atalho para o executavel.
+echo Inicializador principal nao encontrado.
+echo Baixe o projeto completo da branch python-migration-safe:
+echo https://github.com/furiaangeel-jpg/Almox-Admin/archive/refs/heads/python-migration-safe.zip
 pause
-endlocal
