@@ -2,6 +2,7 @@ const LoginGate = (() => {
   const $ = id => document.getElementById(id);
   const LAST_OP_KEY = 'almox_last_operator_v1';
   let submitInFlight = false;
+  let recoveryInFlight = false;
   let exitTimer = null;
 
   function gateEl() { return $('loginGate'); }
@@ -28,6 +29,114 @@ const LoginGate = (() => {
         </option>
       `).join('');
     updateLoginModeForSelected();
+  }
+
+  function populateRecoverySupervisors() {
+    const select = $('loginRecoverySupervisor');
+    if (!select) return;
+
+    const targetName = $('loginOperatorSelect')?.value || '';
+    const current = select.value;
+    const supervisors = (db.users || []).filter(u =>
+      u && u.active !== false &&
+      u.role === 'Supervisor' &&
+      u.name !== targetName &&
+      Boolean(u.hasPin || u.pinHash)
+    );
+
+    select.innerHTML = supervisors.length
+      ? supervisors.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)} · Supervisor</option>`).join('')
+      : '<option value="">Nenhum Supervisor com PIN ativo disponível</option>';
+
+    if (supervisors.some(u => u.name === current)) select.value = current;
+
+    const submit = $('loginRecoverySubmitBtn');
+    if (submit) submit.disabled = supervisors.length === 0;
+    const hint = $('loginRecoveryHint');
+    if (hint) {
+      hint.textContent = supervisors.length
+        ? 'O Supervisor selecionado precisa informar o próprio PIN para autorizar a troca. A ação ficará registrada na auditoria.'
+        : 'Não há outro Supervisor ativo com PIN configurado. Procure o responsável pelo sistema; a tela não permite ignorar essa autorização.';
+    }
+  }
+
+  function closePinRecoveryPanel(clearFields = true) {
+    const panel = $('loginPinRecoveryPanel');
+    const trigger = $('loginForgotPinBtn');
+    if (panel) panel.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    if (clearFields) {
+      ['loginRecoverySupervisorPin', 'loginRecoveryNewPin', 'loginRecoveryConfirmPin'].forEach(id => {
+        const input = $(id);
+        if (input) input.value = '';
+      });
+      clearMsg($('loginRecoveryMessage'));
+    }
+  }
+
+  function togglePinRecoveryPanel() {
+    const panel = $('loginPinRecoveryPanel');
+    const trigger = $('loginForgotPinBtn');
+    if (!panel || !trigger) return;
+    if (panel.hidden) {
+      if (!$('loginOperatorSelect')?.value) {
+        triggerErrorFeedback('Selecione primeiro o operador que precisa redefinir o PIN.');
+        $('loginOperatorSelect')?.focus();
+        return;
+      }
+      populateRecoverySupervisors();
+      panel.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      $('loginRecoverySupervisor')?.focus();
+    } else {
+      closePinRecoveryPanel();
+    }
+  }
+
+  async function handlePinRecoverySubmit() {
+    if (recoveryInFlight) return;
+
+    const targetName = $('loginOperatorSelect')?.value || '';
+    const supervisorName = $('loginRecoverySupervisor')?.value || '';
+    const supervisorPin = $('loginRecoverySupervisorPin')?.value || '';
+    const newPin = $('loginRecoveryNewPin')?.value || '';
+    const confirmPin = $('loginRecoveryConfirmPin')?.value || '';
+    const submit = $('loginRecoverySubmitBtn');
+    const message = $('loginRecoveryMessage');
+
+    if (!targetName) {
+      showMsg(message, 'Selecione o operador que precisa redefinir o PIN.', 'err');
+      return;
+    }
+    if (!supervisorName) {
+      showMsg(message, 'Nenhum Supervisor autorizador está disponível nesta estação.', 'err');
+      return;
+    }
+
+    recoveryInFlight = true;
+    if (submit) submit.disabled = true;
+    try {
+      const result = await AuthService.resetOperatorPinBySupervisor(
+        targetName, supervisorName, supervisorPin, newPin, confirmPin
+      );
+      if (!result.ok) {
+        showMsg(message, result.error || 'Não foi possível redefinir o PIN.', 'err');
+        return;
+      }
+
+      showMsg(message, `PIN de ${result.user.name} redefinido e registrado na auditoria. Agora entre com o novo PIN.`, 'ok');
+      if ($('loginRecoverySupervisorPin')) $('loginRecoverySupervisorPin').value = '';
+      if ($('loginRecoveryNewPin')) $('loginRecoveryNewPin').value = '';
+      if ($('loginRecoveryConfirmPin')) $('loginRecoveryConfirmPin').value = '';
+      if ($('loginPinInput')) $('loginPinInput').value = '';
+      $('loginPinInput')?.focus();
+    } catch {
+      showMsg(message, 'Falha inesperada ao redefinir o PIN. Nenhuma confirmação de sucesso foi emitida.', 'err');
+    } finally {
+      recoveryInFlight = false;
+      populateRecoverySupervisors();
+      if (submit) submit.disabled = !($('loginRecoverySupervisor')?.value);
+    }
   }
 
   function updateLoginModeForSelected() {
@@ -57,6 +166,13 @@ const LoginGate = (() => {
     if (pinInput) pinInput.value = '';
     if (confirmInput) confirmInput.value = '';
     clearMsg($('loginError'));
+
+    const recoveryTrigger = $('loginForgotPinBtn');
+    if (recoveryTrigger) {
+      recoveryTrigger.hidden = !user || needsSetup;
+      if (!user || needsSetup) closePinRecoveryPanel();
+    }
+    populateRecoverySupervisors();
   }
 
   function triggerErrorFeedback(message) {
@@ -230,6 +346,9 @@ const LoginGate = (() => {
     });
     $('loginForm')?.addEventListener('submit', handleLoginSubmit);
     $('loginTogglePinBtn')?.addEventListener('click', togglePinVisibility);
+    $('loginForgotPinBtn')?.addEventListener('click', togglePinRecoveryPanel);
+    $('loginRecoveryCancelBtn')?.addEventListener('click', () => closePinRecoveryPanel());
+    $('loginRecoverySubmitBtn')?.addEventListener('click', handlePinRecoverySubmit);
 
     function lockNow(reason = 'Bloqueio rápido de balcão') {
       if (typeof AuthService === 'undefined' || !AuthService.isAuthenticated()) return;
