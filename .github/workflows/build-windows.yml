@@ -1,0 +1,52 @@
+name: Build Almox-Admin Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/windows/**"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Compilar executáveis Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          if (!(Test-Path $compiler)) { throw "Compilador C# do Windows não encontrado." }
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /out:dist\Almox-Admin.exe /reference:System.Windows.Forms.dll tools\windows\AlmoxLauncher.cs
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar o inicializador." }
+          & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /out:dist\Atualizador_Almox.exe /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll tools\windows\AlmoxUpdater.cs
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar o atualizador." }
+          Get-ChildItem dist
+
+      - name: Publicar executáveis como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: Almox-Admin-Windows
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Atualizar versão mais recente
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: Almox-Admin para Windows
+          target_commitish: main
+          make_latest: true
+          files: |
+            dist/Almox-Admin.exe
+            dist/Atualizador_Almox.exe
+          fail_on_unmatched_files: true
