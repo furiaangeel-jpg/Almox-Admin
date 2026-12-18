@@ -69,7 +69,7 @@ const LoginGate = (() => {
     if (supervisors.some(u => u.name === current)) select.value = current;
 
     const submit = $('loginRecoverySubmitBtn');
-    if (submit) submit.disabled = supervisors.length === 0;
+    if (submit) submit.disabled = supervisors.length === 0 || !targetName;
     const hint = $('loginRecoveryHint');
     if (hint) {
       hint.textContent = supervisors.length
