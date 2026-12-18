@@ -5,6 +5,7 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $tempRoot = Join-Path $env:TEMP ('AlmoxAdminUpdate_' + [Guid]::NewGuid().ToString('N'))
 $localRoot = Join-Path $env:LOCALAPPDATA 'Almox-Admin'
 $backupRoot = Join-Path $localRoot ('code-backups\' + (Get-Date -Format 'yyyyMMdd_HHmmss'))
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $web = New-Object System.Net.WebClient
 $web.Headers['User-Agent'] = 'Almox-Admin-Updater'
 $zipPath = Join-Path $tempRoot 'source.zip'
